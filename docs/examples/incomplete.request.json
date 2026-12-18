@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "event_id": "EVT-045-002",
+  "snapshot_at": "2026-01-15T09:30:00+08:00",
+  "run_id": "RUN-002",
+  "inputs": {
+    "operations": null,
+    "passenger": {
+      "evidence_id": "PAX-01",
+      "section_id": "SEC-01",
+      "observed_at": "2026-01-15T09:25:00+08:00",
+      "passenger_count": 320,
+      "pressure": "medium"
+    },
+    "equipment": {
+      "evidence_id": "EQ-01",
+      "section_id": "SEC-01",
+      "device_id": "DEV-07",
+      "alarm_code": null
+    }
+  }
+}

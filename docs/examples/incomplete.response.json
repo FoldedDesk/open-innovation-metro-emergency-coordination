@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "event_id": "EVT-045-002",
+  "snapshot_at": "2026-01-15T09:30:00+08:00",
+  "run_id": "RUN-002",
+  "mode": "replay",
+  "domains": {
+    "operations": {
+      "status": "pending_collection",
+      "summary": "缺少行车记录，影响区段待采集。",
+      "evidence_ids": [],
+      "facts": null
+    },
+    "passenger": {
+      "status": "pending_verification",
+      "summary": "样本延迟 300 秒，客流量级和疏散压力待核实。",
+      "evidence_ids": [
+        "PAX-01"
+      ],
+      "facts": null
+    },
+    "equipment": {
+      "status": "pending_investigation",
+      "summary": "告警码缺失，设备情况待排查。",
+      "evidence_ids": [
+        "EQ-01"
+      ],
+      "facts": null
+    }
+  },
+  "situation": {
+    "status": "incomplete",
+    "summary": "行车数据缺失、客流样本超时、设备告警不清，暂缓分级和起草。",
+    "rule_id": "R_INCOMPLETE",
+    "response_level": null,
+    "draft": null
+  }
+}

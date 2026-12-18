@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CASE 45 · AnalysisRequest · 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version","event_id","snapshot_at","run_id","inputs"],
+  "properties": {
+    "schema_version": {"const":"1.0"},
+    "event_id": {"$ref":"#/$defs/id"},
+    "snapshot_at": {"$ref":"#/$defs/timestamp"},
+    "run_id": {"$ref":"#/$defs/id"},
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operations","passenger","equipment"],
+      "properties": {
+        "operations": {
+          "anyOf": [{"$ref":"#/$defs/operations"},{"type":"null"}]
+        },
+        "passenger": {
+          "anyOf": [{"$ref":"#/$defs/passenger"},{"type":"null"}]
+        },
+        "equipment": {
+          "anyOf": [{"$ref":"#/$defs/equipment"},{"type":"null"}]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_-]{0,63}$",
+      "not": {"pattern":"[\\r\\n]"}
+    },
+    "section": {"type":"string","pattern":"^SEC-[0-9]{2,6}$","not":{"pattern":"[\\r\\n]"}},
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\+08:00$",
+      "not": {"pattern":"[\\r\\n]"}
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id","section_id","affected_sections"],
+      "properties": {
+        "evidence_id": {"$ref":"#/$defs/id"},
+        "section_id": {"$ref":"#/$defs/section"},
+        "affected_sections": {
+          "type": "array",
+          "items": {"$ref":"#/$defs/section"},
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true
+        }
+      }
+    },
+    "passenger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id","section_id","observed_at","passenger_count","pressure"],
+      "properties": {
+        "evidence_id": {"$ref":"#/$defs/id"},
+        "section_id": {"$ref":"#/$defs/section"},
+        "observed_at": {"$ref":"#/$defs/timestamp"},
+        "passenger_count": {"type":"integer","minimum":0},
+        "pressure": {"enum":["low","medium","high"]}
+      }
+    },
+    "equipment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id","section_id","device_id","alarm_code"],
+      "properties": {
+        "evidence_id": {"$ref":"#/$defs/id"},
+        "section_id": {"$ref":"#/$defs/section"},
+        "device_id": {
+          "anyOf": [{"$ref":"#/$defs/id"},{"type":"null"}]
+        },
+        "alarm_code": {
+          "anyOf": [{"$ref":"#/$defs/id"},{"type":"null"}]
+        }
+      }
+    }
+  }
+}

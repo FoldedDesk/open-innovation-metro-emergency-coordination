@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "event_id": "EVT-045-003",
+  "snapshot_at": "2026-01-15T09:30:00+08:00",
+  "run_id": "RUN-003",
+  "mode": "replay",
+  "domains": {
+    "operations": {
+      "status": "confirmed",
+      "summary": "已确认 SEC-01 区间停车，影响范围为 SEC-01。",
+      "evidence_ids": [
+        "OPS-01"
+      ],
+      "facts": {
+        "section_id": "SEC-01",
+        "affected_sections": [
+          "SEC-01"
+        ]
+      }
+    },
+    "passenger": {
+      "status": "confirmed",
+      "summary": "样本记录 320 人，模拟疏散压力为中。",
+      "evidence_ids": [
+        "PAX-01"
+      ],
+      "facts": {
+        "section_id": "SEC-01",
+        "observed_at": "2026-01-15T09:29:30+08:00",
+        "passenger_count": 320,
+        "pressure": "medium"
+      }
+    },
+    "equipment": {
+      "status": "confirmed",
+      "summary": "DEV-07 收到 ALM-07 告警，设备记录关联的事件区间为 SEC-02。",
+      "evidence_ids": [
+        "EQ-01"
+      ],
+      "facts": {
+        "section_id": "SEC-02",
+        "device_id": "DEV-07",
+        "alarm_code": "ALM-07"
+      }
+    }
+  },
+  "situation": {
+    "status": "needs_consultation",
+    "summary": "行车和客运记录关联 SEC-01，设备记录关联 SEC-02，事件区间冲突，待会商。",
+    "rule_id": "R_CONFLICT",
+    "response_level": null,
+    "draft": null
+  }
+}

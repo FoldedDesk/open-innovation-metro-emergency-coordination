@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CASE 45 · AnalysisResult · 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version","event_id","snapshot_at","run_id","mode","domains","situation"],
+  "properties": {
+    "schema_version": {"const":"1.0"},
+    "event_id": {"$ref":"#/$defs/id"},
+    "snapshot_at": {"$ref":"#/$defs/timestamp"},
+    "run_id": {"$ref":"#/$defs/id"},
+    "mode": {"enum":["replay","model"]},
+    "domains": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operations","passenger","equipment"],
+      "properties": {
+        "operations": {"$ref":"#/$defs/operations"},
+        "passenger": {"$ref":"#/$defs/passenger"},
+        "equipment": {"$ref":"#/$defs/equipment"}
+      }
+    },
+    "situation": {"$ref":"#/$defs/situation"}
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_-]{0,63}$",
+      "not": {"pattern":"[\\r\\n]"}
+    },
+    "section": {"type":"string","pattern":"^SEC-[0-9]{2,6}$","not":{"pattern":"[\\r\\n]"}},
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\+08:00$",
+      "not": {"pattern":"[\\r\\n]"}
+    },
+    "summary": {"type":"string","minLength":1,"maxLength":300,"pattern":"\\S"},
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status","summary","evidence_ids","facts"],
+      "properties": {
+        "status": {"enum":["confirmed","pending_collection"]},
+        "summary": {"$ref":"#/$defs/summary"},
+        "evidence_ids": {
+          "type": "array",
+          "items": {"$ref":"#/$defs/id"},
+          "minItems": 0,
+          "maxItems": 1,
+          "uniqueItems": true
+        },
+        "facts": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["section_id","affected_sections"],
+              "properties": {
+                "section_id": {"$ref":"#/$defs/section"},
+                "affected_sections": {
+                  "type": "array",
+                  "items": {"$ref":"#/$defs/section"},
+                  "minItems": 1,
+                  "maxItems": 12,
+                  "uniqueItems": true
+                }
+              }
+            },
+            {"type":"null"}
+          ]
+        }
+      },
+      "if": {
+        "properties": {"status":{"const":"confirmed"}}
+      },
+      "then": {
+        "properties": {"facts":{"type":"object"},"evidence_ids":{"minItems":1}}
+      },
+      "else": {
+        "properties": {"facts":{"const":null}}
+      }
+    },
+    "passenger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status","summary","evidence_ids","facts"],
+      "properties": {
+        "status": {"enum":["confirmed","pending_verification"]},
+        "summary": {"$ref":"#/$defs/summary"},
+        "evidence_ids": {
+          "type": "array",
+          "items": {"$ref":"#/$defs/id"},
+          "minItems": 0,
+          "maxItems": 1,
+          "uniqueItems": true
+        },
+        "facts": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["section_id","observed_at","passenger_count","pressure"],
+              "properties": {
+                "section_id": {"$ref":"#/$defs/section"},
+                "observed_at": {"$ref":"#/$defs/timestamp"},
+                "passenger_count": {"type":"integer","minimum":0},
+                "pressure": {"enum":["low","medium","high"]}
+              }
+            },
+            {"type":"null"}
+          ]
+        }
+      },
+      "if": {
+        "properties": {"status":{"const":"confirmed"}}
+      },
+      "then": {
+        "properties": {"facts":{"type":"object"},"evidence_ids":{"minItems":1}}
+      },
+      "else": {
+        "properties": {"facts":{"const":null}}
+      }
+    },
+    "equipment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status","summary","evidence_ids","facts"],
+      "properties": {
+        "status": {"enum":["confirmed","pending_investigation"]},
+        "summary": {"$ref":"#/$defs/summary"},
+        "evidence_ids": {
+          "type": "array",
+          "items": {"$ref":"#/$defs/id"},
+          "minItems": 0,
+          "maxItems": 1,
+          "uniqueItems": true
+        },
+        "facts": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["section_id","device_id","alarm_code"],
+              "properties": {
+                "section_id": {"$ref":"#/$defs/section"},
+                "device_id": {"$ref":"#/$defs/id"},
+                "alarm_code": {"$ref":"#/$defs/id"}
+              }
+            },
+            {"type":"null"}
+          ]
+        }
+      },
+      "if": {
+        "properties": {"status":{"const":"confirmed"}}
+      },
+      "then": {
+        "properties": {"facts":{"type":"object"},"evidence_ids":{"minItems":1}}
+      },
+      "else": {
+        "properties": {"facts":{"const":null}}
+      }
+    },
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version","text","sources"],
+      "properties": {
+        "version": {"type":"integer","minimum":1},
+        "text": {
+          "type": "string",
+          "pattern": "^【演练草稿·待审核】列车在 SEC-[0-9]{2,6} 区间停车，受影响区段为 SEC-[0-9]{2,6}(、SEC-[0-9]{2,6}){0,11}。后续信息以授权岗位发布为准。$",
+          "maxLength": 300,
+          "not": {"pattern":"[\\r\\n]"}
+        },
+        "sources": {"const":["operations"]}
+      }
+    },
+    "situation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status","summary","rule_id","response_level","draft"],
+      "properties": {
+        "status": {"type":"string"},
+        "summary": {"$ref":"#/$defs/summary"},
+        "rule_id": {"type":"string"},
+        "response_level": {"type":["string","null"]},
+        "draft": {
+          "anyOf": [{"$ref":"#/$defs/draft"},{"type":"null"}]
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "status": {"const":"ready"},
+            "rule_id": {"const":"R3"},
+            "response_level": {"const":"DEMO_3"},
+            "draft": {"type":"object"}
+          }
+        },
+        {
+          "properties": {
+            "status": {"const":"ready"},
+            "rule_id": {"const":"R2"},
+            "response_level": {"const":"DEMO_2"},
+            "draft": {"type":"object"}
+          }
+        },
+        {
+          "properties": {
+            "status": {"const":"ready"},
+            "rule_id": {"const":"R1"},
+            "response_level": {"const":"DEMO_1"},
+            "draft": {"type":"object"}
+          }
+        },
+        {
+          "properties": {
+            "status": {"const":"needs_consultation"},
+            "rule_id": {"const":"R_CONFLICT"},
+            "response_level": {"const":null},
+            "draft": {"const":null}
+          }
+        },
+        {
+          "properties": {
+            "status": {"const":"incomplete"},
+            "rule_id": {"const":"R_INCOMPLETE"},
+            "response_level": {"const":null},
+            "draft": {"const":null}
+          }
+        },
+        {
+          "properties": {
+            "status": {"const":"incomplete"},
+            "rule_id": {"const":"R_ERROR"},
+            "response_level": {"const":null},
+            "draft": {"const":null}
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "domains": {
+            "properties": {
+              "operations": {
+                "properties": {"status":{"const":"confirmed"}}
+              },
+              "passenger": {
+                "properties": {"status":{"const":"confirmed"}}
+              },
+              "equipment": {
+                "properties": {"status":{"const":"confirmed"}}
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {"situation":{"properties":{"rule_id":{"not":{"const":"R_INCOMPLETE"}}}}}
+      },
+      "else": {
+        "properties": {"situation":{"properties":{"rule_id":{"enum":["R_INCOMPLETE","R_CONFLICT"]}}}}
+      }
+    },
+    {
+      "if": {
+        "properties": {"situation":{"properties":{"status":{"const":"needs_consultation"}}}}
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "domains": {
+                "properties": {
+                  "passenger": {
+                    "properties": {"status":{"const":"confirmed"}}
+                  },
+                  "equipment": {
+                    "properties": {"status":{"const":"confirmed"}}
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "domains": {
+                "properties": {
+                  "operations": {
+                    "properties": {"status":{"const":"confirmed"}}
+                  },
+                  "equipment": {
+                    "properties": {"status":{"const":"confirmed"}}
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "domains": {
+                "properties": {
+                  "operations": {
+                    "properties": {"status":{"const":"confirmed"}}
+                  },
+                  "passenger": {
+                    "properties": {"status":{"const":"confirmed"}}
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+# 平台设计与模块接口
+
+[开发规范](README.md) · [输入与结论契约](contract.md)
+
+首版采用 **FastAPI 单体服务 + 自研 asyncio 层级编排**。前端只请求后端，四个 Agent 在同一进程内通过 Python 函数协作。这样四位成员可以单独测试自己的函数，联调时无需分别启动四个服务。
+
+## 一次研判如何执行
+
+```mermaid
+flowchart TD
+    UI["演练页面"] --> API["FastAPI 校验输入并登记事件"]
+    API --> P["编排调度器生成计划，逐份校验委托"]
+    P --> O["张东泽 · 行车 Agent 与行车 Skill"]
+    P --> A["徐潘磊 · 客运 Agent 与客运 Skill"]
+    P --> B["俞章喆 · 设备 Agent 与设备 Skill"]
+    O --> J["按事件、时点和运行编号汇合三份结论"]
+    A --> J
+    B --> J
+    J --> C["肖珺 · 态势与口径 Agent 与汇总 Skill"]
+    C --> V["校验事实、规则和草稿，按事件保存版本"]
+    V --> R["展示态势与待审核草稿或待处理原因"]
+```
+
+1. **接收**　校验请求并登记运行。只把公共标识和本域的那份输入放进委托，不把完整请求或数据库连接交给 Agent。
+2. **并发**　调度器先调用契约校验器，再用 `asyncio.gather` 等待三个独立任务。每个任务用 `asyncio.timeout` 单独限时，首版预算每域 15 秒。域内捕获超时、模型错误和校验失败，转换成该域的待处理结论，其他域照常完成。
+3. **汇合**　按域名归位，不按返回顺序赋值。核对 `event_id`、`snapshot_at`、`run_id`，迟到或串号的结果不得替换本次结论。三域位置齐全后，再派发一次上层委托。
+4. **汇总**　上层只读取三份结论，调用态势与口径工具包。上层同样限时 15 秒。失败时保留三域结论，按[分级和阻断规则](contract.md#分级和阻断规则)降级。
+5. **保存**　由服务端复核事实、规则和草稿，分配版本，写入审计记录。只返回已持久化的结果。页面没有控车、下达指令、发布或真实广播入口。
+
+## 文件与调用约定
+
+以下为后续实现的目标路径。现有分支和个人目录沿用[协作说明](../README.md)。共享文件由组长张东泽统筹，避免四个人各自定义同名模型。
+
+| 位置 | 入口和责任 | 提交分支 |
+| --- | --- | --- |
+| `agents/<域名>/agent.py` | 每人实现 `async def run(task, *, tools, model)`，接收本域委托，返回下表指定的单个对象 | 各自的 `agent/<域名>` |
+| `skills/<域名>/toolkit.py` | 各自实现同步纯函数 `evaluate(data)`。返回可核对的计算结果，不访问模型或其他专业域 | 各自的 `skill/<域名>` |
+| `skills/contract/`、`app/contracts.py` | 张东泽维护 `validate_delegation(task)`、Pydantic 公共模型和字段校验 | `skill/contract` |
+| `skills/orchestration/`、`app/main.py`、`app/model.py` | 张东泽维护 `plan(request)`、`async def assess(request)`、HTTP 入口和模型适配器。根目录依赖文件随此分支维护 | `skill/orchestration` |
+| `skills/audit/` | 张东泽维护 `append(record)`、SQLite 持久化和按运行编号查询 | `skill/audit` |
+| `app/static/` | 组长统筹静态演示页，调用相同的研判接口 | `skill/orchestration` |
+
+各模块自测放在自己目录下的 `tests/`，组长在 `skill/orchestration` 分支维护 `tests/integration/`。代码就绪后的统一启动命令为 `uv run uvicorn app.main:app --host 127.0.0.1 --port 8000`。检查命令为 `uv run pytest -q` 和 `uv run ruff check .`。
+
+### 四个 Agent 与四个专属 Skill
+
+| 域名 | 工具包的输入与确定性输出 | Agent 决定什么 | 返回位置 |
+| --- | --- | --- | --- |
+| `operations` | 读本域行车记录，检查停车区间是否在影响清单中，输出经核对的区段 | 证据能否确认影响范围，缺什么 | `domains.operations` |
+| `passenger` | 读本域客流记录和事件时点，计算时差秒数，提取人数及模拟压力标签 | 数据是否仍可采信，是否需要复核 | `domains.passenger` |
+| `equipment` | 读设备记录，核对设备编号与告警码是否成对，区分明确无告警和信息缺失 | 是否能确认告警归属，哪些情况仍需排查 | `domains.equipment` |
+| `situation` | 读三域结论，列出冲突、缺项、匹配规则和允许放入模板的事实 | 如何解释综合态势，是否进入会商，如何给出符合规则的建议及草稿 | `situation`，其中草稿版本由服务端补全 |
+
+Agent 负责判断证据是否充分、选择工具和说明结论依据。Skill 只做可复现的计算与检查。Agent 可以因证据不足保留判断，不能绕过硬性阻断条件。每个 Agent 的 `tools` 仅暴露自己的工具包。三个基础 Skill 由编排层调用。
+
+### 委托契约
+
+每次派发都校验以下六项，缺项、空值、跨域授权或输出类型不匹配均拒绝执行。下表以客运委托为例。
+
+| 字段 | 示例或约束 |
+| --- | --- |
+| `goal` | 判断客流量级和疏散压力 |
+| `context` | 公共标识、目标域名 `passenger` 和 `data`。本例的 `data` 取自 `inputs.passenger`，允许显式为 `null` |
+| `permissions` | 只读 `inputs.passenger`，只写 `domains.passenger`，只调用 `skills/passenger` |
+| `expected_output` | [响应 Schema](schemas/response.schema.json) 的 `#/$defs/passenger` |
+| `completion_criteria` | 若确认，需有匹配的证据编号、人数、观测时点、区间和压力 |
+| `failure_behavior` | 输出 `pending_verification`，清空 `facts`，说明待核实原因并记录审计 |
+
+权限由服务端固定映射，校验通过后只注入允许的字段和工具。上层委托的 `data` 仅包含 `domains`，不传三域原始记录。它返回的草稿候选只含 `text` 和 `sources`。服务端补齐 `version` 后再校验完整的 `#/$defs/situation`。
+
+## 模型、演示页面与审计
+
+- **离线回放**　`AGENT_MODE=replay` 为默认值。用本地固定的模型替身返回预设判断，仍走真实的调度、工具、校验和审计流程。页面标出“离线回放”。回放用于验证工程流程，不能作为真实模型推理的证明。
+- **模型模式**　`AGENT_MODE=model`。后端适配器读取 `LLM_BASE_URL`、`LLM_MODEL`、`LLM_API_KEY`，按所选服务的配置发起请求。演练数据仅传授权片段。模型结果必须解析成规定对象并通过事实校验。配置缺失时明确报错，调用失败按层降级，禁止悄悄切换回放。密钥不得进入前端、样例、日志或 Git。
+- **演示页面**　显示当前模式、事件编号、态势时点、三域结论和依据、响应级别及命中规则。只显示一块当前草稿区域，标明“演练草稿，待授权岗位审核”。状态变化时按最新运行更新区域，草稿为 `null` 时清除旧文案并显示原因。
+- **审计**　每次派发、域结论、汇总和版本更新均记一条记录。公共字段为 `event_id`、`snapshot_at`、`run_id`、`recorded_at`、`layer`、`agent`、`mode`。内容包括脱敏的 `input`、`output`、简短的 `decision`、`rule_ids`、`error_code`。汇总层另记 `response_level`、`draft_version`，没有取值时记 `null`。按 `run_id` 可还原本次输入、决定与结果，不记录模型内部思维过程。

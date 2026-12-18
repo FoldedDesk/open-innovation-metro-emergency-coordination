@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "event_id": "EVT-045-001",
+  "snapshot_at": "2026-01-15T09:30:00+08:00",
+  "run_id": "RUN-001",
+  "mode": "replay",
+  "domains": {
+    "operations": {
+      "status": "confirmed",
+      "summary": "已确认 SEC-01 区间停车，影响范围为 SEC-01。",
+      "evidence_ids": [
+        "OPS-01"
+      ],
+      "facts": {
+        "section_id": "SEC-01",
+        "affected_sections": [
+          "SEC-01"
+        ]
+      }
+    },
+    "passenger": {
+      "status": "confirmed",
+      "summary": "样本记录 320 人，模拟疏散压力为中。",
+      "evidence_ids": [
+        "PAX-01"
+      ],
+      "facts": {
+        "section_id": "SEC-01",
+        "observed_at": "2026-01-15T09:29:30+08:00",
+        "passenger_count": 320,
+        "pressure": "medium"
+      }
+    },
+    "equipment": {
+      "status": "confirmed",
+      "summary": "DEV-07 收到 ALM-07 告警，故障原因尚未确认。",
+      "evidence_ids": [
+        "EQ-01"
+      ],
+      "facts": {
+        "section_id": "SEC-01",
+        "device_id": "DEV-07",
+        "alarm_code": "ALM-07"
+      }
+    }
+  },
+  "situation": {
+    "status": "ready",
+    "summary": "三域事件区间一致，客运压力为中且设备有告警，建议演练级别 DEMO_2。",
+    "rule_id": "R2",
+    "response_level": "DEMO_2",
+    "draft": {
+      "version": 1,
+      "text": "【演练草稿·待审核】列车在 SEC-01 区间停车，受影响区段为 SEC-01。后续信息以授权岗位发布为准。",
+      "sources": [
+        "operations"
+      ]
+    }
+  }
+}
