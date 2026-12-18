@@ -4,7 +4,7 @@
 
 列车在区间停车时，行车、客运和设备三个专业分别研判影响。态势与口径 Agent 汇总同一事件的三域结论，协调跨域分歧，提出响应级别建议，形成一份供授权岗位审核的对外口径草稿。
 
-> 开工前请先看 [平台与技术栈](docs/README.md)、[模块接口](docs/platform.md) 和 [结论格式与演练规则](docs/contract.md)。当前提供契约和联调样例，Agent 与 Skill 尚待开发。
+> 已提供 [Vue 3 前端脚手架与启动说明](frontend/README.md)、[平台与技术栈](docs/README.md)、[模块接口](docs/platform.md) 和 [结论格式与演练规则](docs/contract.md)。前端可独立启动，当前仅显示项目标题。业务页面、后端、Agent 与 Skill 尚待开发。
 
 确认下表中的分支和目录后，按[提交 PR](#从开发到合并)和[合并后同步全部分支](#合并后如何同步全部分支)的步骤协作。
 
@@ -23,7 +23,7 @@
 
 | 负责人 | 分支 | 目录或文件 | 用途 |
 | --- | --- | --- | --- |
-| 组长 张东泽 | `skill/orchestration` | [skills/orchestration/](skills/orchestration/) | 编排调度器将任务转为执行计划，安排三域独立研判、上层汇总和失败降级。 |
+| 组长 张东泽 | `skill/orchestration` | [skills/orchestration/](skills/orchestration/)、[frontend/](frontend/) | 负责层级调度、汇总和失败降级，统筹服务入口与前端工程。前端与调度器分别提交改动。 |
 | 组长 张东泽 | `skill/contract` | [skills/contract/](skills/contract/) | 委托契约校验器检查目标、上下文、权限、预期输出、完成标准和失败行为。 |
 | 组长 张东泽 | `skill/audit` | [skills/audit/](skills/audit/) | 审计日志器按层记录每个 Agent 的输入、输出、决定和命中规则。 |
 | 全组协作 | `docs` | [docs/](docs/)、根目录 `README.md` | 维护协作说明、技术规范、专业域职责边界、演练分级规则、口径模板和冲突用例。 |

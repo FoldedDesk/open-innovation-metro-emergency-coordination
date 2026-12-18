@@ -1,11 +1,12 @@
 # CASE 45 开发规范 v1.0
 
-四个人共用一套 Python 服务、一个研判入口和一套 JSON 格式。首版面向 **5–6 天课程演练**，只使用虚构数据。这里约定的是开发目标，仓库当前提供接口契约和样例，尚无可启动的服务。
+四个人共用一个 Vue 前端、一套 Python 服务和一套 JSON 格式。首版面向 **5–6 天课程演练**，只使用虚构数据。前端脚手架已可独立启动，后端目前提供接口契约和样例，尚无可运行的研判服务。
 
 | 我现在要做什么 | 先看哪里 |
 | --- | --- |
 | 确认自己的分支、目录和 PR 流程 | [仓库协作说明](../README.md) |
-| 开发 Agent、Skill，接入模型或搭建页面 | [平台设计与模块接口](platform.md) |
+| 启动前端、检查类型或打包 | [frontend 使用说明](../frontend/README.md) |
+| 开发 Agent、Skill，接入模型或联调页面 | [平台设计与模块接口](platform.md) |
 | 确认字段、状态、演练分级、冲突和口径版本 | [输入与结论契约](contract.md) |
 | 先用模拟数据联调 | [正常请求](examples/normal.request.json) → [完整响应](examples/normal.response.json) |
 
@@ -13,9 +14,9 @@
 
 | 层次 | 首版选型 | 约定 |
 | --- | --- | --- |
-| 运行环境 | Python 3.12、uv | 一个仓库、一个虚拟环境。实现阶段由组长维护根目录 `pyproject.toml` 和 `uv.lock`，组员用 `uv sync --locked` 同步依赖。 |
-| Web 服务 | FastAPI + Uvicorn | 单进程、单 worker。接口和页面同源，开发时只监听 `127.0.0.1:8000`。 |
-| 前端 | HTML、CSS、原生 JavaScript | 用 [FastAPI 静态文件](https://fastapi.tiangolo.com/tutorial/static-files/)托管，浏览器通过 `fetch` 调用后端。无需单独的 Node 构建。 |
+| 后端环境 | Python 3.12、uv | 共用一个 Python 虚拟环境。实现阶段由组长维护根目录 `pyproject.toml` 和 `uv.lock`，组员用 `uv sync --locked` 同步依赖。 |
+| Web 服务 | FastAPI + Uvicorn | 单进程、单 worker，开发时只监听 `127.0.0.1:8000`。后续演示部署由 FastAPI 同源托管前端构建产物。 |
+| 前端 | [Vue 3 官方脚手架](https://vuejs.org/guide/quick-start.html) + TypeScript + Vite | 工程位于 [frontend/](../frontend/)，统一使用 npm 和 `package-lock.json`。建议 Node.js 24.12.0 以上的 24.x。开发端口为 5173，`/api/` 请求通过 Vite 转发到后端。 |
 | 数据模型 | [Pydantic 2](https://docs.pydantic.dev/latest/concepts/models/) + [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) | Python 内传递有类型的对象，HTTP 使用 UTF-8 JSON。统一拒绝额外字段，禁止字符串数字自动转为人数。 |
 | 层级编排 | Python [asyncio](https://docs.python.org/3.12/library/asyncio-task.html) | 组长自研调度器。三个专业域并行，结果汇合后再交给态势与口径 Agent。四个 Agent、七个 Skill 均由组员编写。 |
 | 模型接入 | [HTTPX AsyncClient](https://www.python-httpx.org/async/) + 兼容 [Chat Completions](https://developers.openai.com/api/reference/resources/chat) 的后端适配器 | 使用统一配置选择模型，支持无密钥的离线回放。一个 Agent 只看到被授权的数据。 |

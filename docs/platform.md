@@ -2,13 +2,13 @@
 
 [开发规范](README.md) · [输入与结论契约](contract.md)
 
-首版采用 **FastAPI 单体服务 + 自研 asyncio 层级编排**。前端只请求后端，四个 Agent 在同一进程内通过 Python 函数协作。这样四位成员可以单独测试自己的函数，联调时无需分别启动四个服务。
+首版采用 **Vue 3 + TypeScript + Vite 前端，FastAPI 单体后端和自研 asyncio 层级编排**。前端只请求后端，四个 Agent 在同一进程内通过 Python 函数协作。这样四位成员可以单独测试自己的函数，联调时无需分别启动四个服务。
 
 ## 一次研判如何执行
 
 ```mermaid
 flowchart TD
-    UI["演练页面"] --> API["FastAPI 校验输入并登记事件"]
+    UI["Vue 演练页面"] -->|/api/v1/| API["FastAPI 校验输入并登记事件"]
     API --> P["编排调度器生成计划，逐份校验委托"]
     P --> O["张东泽 · 行车 Agent 与行车 Skill"]
     P --> A["徐潘磊 · 客运 Agent 与客运 Skill"]
@@ -38,9 +38,16 @@ flowchart TD
 | `skills/contract/`、`app/contracts.py` | 张东泽维护 `validate_delegation(task)`、Pydantic 公共模型和字段校验 | `skill/contract` |
 | `skills/orchestration/`、`app/main.py`、`app/model.py` | 张东泽维护 `plan(request)`、`async def assess(request)`、HTTP 入口和模型适配器。根目录依赖文件随此分支维护 | `skill/orchestration` |
 | `skills/audit/` | 张东泽维护 `append(record)`、SQLite 持久化和按运行编号查询 | `skill/audit` |
-| `app/static/` | 组长统筹静态演示页，调用相同的研判接口 | `skill/orchestration` |
+| [frontend/](../frontend/) | 组长张东泽统筹前端工程。`src/main.ts` 挂载 `src/App.vue`，`vite.config.ts` 配置开发代理 | `skill/orchestration` |
 
-各模块自测放在自己目录下的 `tests/`，组长在 `skill/orchestration` 分支维护 `tests/integration/`。代码就绪后的统一启动命令为 `uv run uvicorn app.main:app --host 127.0.0.1 --port 8000`。检查命令为 `uv run pytest -q` 和 `uv run ruff check .`。
+各后端模块自测放在自己目录下的 `tests/`，组长在 `skill/orchestration` 分支维护 `tests/integration/`。后端就绪后，从仓库根目录执行 `uv run uvicorn app.main:app --host 127.0.0.1 --port 8000`。后端检查命令为 `uv run pytest -q` 和 `uv run ruff check .`。
+
+### 前端开发与联调
+
+1. **独立启动**　在 [frontend/](../frontend/README.md) 执行 `npm ci` 和 `npm run dev`，访问 `http://127.0.0.1:5173`。当前只有项目标题，不会自动请求后端。
+2. **接入接口**　后端上线后，前端按[接口契约](contract.md)使用 `/api/v1/…` 相对路径，保留 JSON 的 `snake_case` 字段。[Vite 开发代理](https://vite.dev/config/server-options#server-proxy)保留原路径，转发至 `127.0.0.1:8000`。模型配置和密钥只留在服务端。
+3. **展示结果**　HTTP 200 也可能表示待会商。只在当前事件的最新结果为 `ready` 且 `draft` 非空时展示草稿。切换事件、状态未知或待处理时清空旧稿。重试后用 `GET /api/v1/events/{event_id}/current` 核对当前结果，忽略旧请求的迟到响应。
+4. **构建演示**　在 `frontend/` 执行 `npm run build`，类型检查通过后输出到 `frontend/dist/`。后端实现时先注册 API，再用 [FastAPI 静态文件](https://fastapi.tiangolo.com/tutorial/static-files/)托管该目录。未知 API 路径应返回 404，不能回退为页面。构建产物不提交到 Git。
 
 ### 四个 Agent 与四个专属 Skill
 
