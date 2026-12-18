@@ -1,0 +1,31 @@
+# Python 与本地工具
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+
+# 本地配置。仅跟踪不含密钥的示例。
+.env
+.env.*
+!.env.example
+*.local
+*.log
+logs/
+
+# SQLite 数据库和临时文件
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+.DS_Store

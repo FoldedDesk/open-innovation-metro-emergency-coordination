@@ -1,0 +1,129 @@
+# CASE 45 联调与验收
+
+[开发规范](README.md) · [模块接口](platform.md) · [输入与结论契约](contract.md) · [前端启动说明](../frontend/README.md)
+
+**当前可检查六份请求与响应样例，以及前端脚手架。** 后端、Agent、Skill 和业务页面实现后，再执行下文的接口、模型和页面验收。所有演练仅用虚构数据。
+
+## 四个人先各自验证什么
+
+先运行[样例结构校验](README.md#在业务代码完成前校验-json)，预期输出六行 `OK`。拿[正常请求](examples/normal.request.json)和[正常响应](examples/normal.response.json)做对照。每人只取自己能读的字段，分别验证[工具的计算结果](skill-guide.md)和 [Agent 的判断](agent-guide.md)。
+
+| 负责人 | 自测输入 | 通过条件 |
+| --- | --- | --- |
+| 组长 [张东泽](members/张东泽.md) | 行车记录完整、记录为 `null`、影响清单缺少停车区间 | 正常时保留区段顺序，后两项均为 `pending_collection`。另验三域并发、委托权限、降级和审计 |
+| 成员 A [徐潘磊](members/徐潘磊.md) | 同一份客流记录分别比态势时点早 120 秒、早 121 秒、晚 1 秒 | 仅第一项可确认，后两项为 `pending_verification`。人数和压力取自样本 |
+| 成员 B [俞章喆](members/俞章喆.md) | 设备明确时分别输入 `ALM-07`、`NONE`、`null`，另测设备编号缺失 | 前两项分别确认有告警、无告警。告警不明或设备不明为 `pending_investigation` |
+| 成员 C [肖珺](members/肖珺.md) | 仅传入三份域结论，分别用正常、缺失、冲突样例 | 核对规则、级别、草稿候选。候选只有 `text` 和 `sources`，由服务端补版本。缺失或冲突时无级别、无草稿 |
+
+专业域确认时，`facts` 应等于本域输入去掉 `evidence_id` 后的内容。待处理时 `facts` 为 `null`，有原记录仍保留本域证据编号。交叉复核时交换输入和预期结果，不要求自由文本摘要逐字相同。
+
+## 后端就绪后先跑离线回放
+
+在仓库根目录用第一个终端执行。需要已有后端依赖清单、锁文件和应用入口。
+
+```bash
+uv sync --locked
+uv run pytest -q
+uv run ruff check .
+AGENT_MODE=replay uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+第二个终端从根目录提交三组独立请求。对照[样例响应](README.md#联调样例)检查 `mode=replay`、三域状态、证据、规则和草稿。三次都应返回 HTTP 200，依次命中 `R2`、`R_INCOMPLETE`、`R_CONFLICT`。
+
+```bash
+for name in normal incomplete conflict; do
+  curl -sS -w '\nHTTP %{http_code}\n' -H 'Content-Type: application/json' \
+    --data-binary "@docs/examples/$name.request.json" \
+    http://127.0.0.1:8000/api/v1/assessments
+done
+```
+
+**原样重复提交可能直接返回历史结果。** 测试新代码、切换模型或改样例时，每个独立用例更换 `event_id` 和 `run_id`。同一事件继续研判时只换 `run_id`，并将 `snapshot_at` 推进到最新时点之后。保留客流记录时同步调整 `observed_at`，例如态势时点为 09:32:00，早 120 秒为 09:30:00，早 121 秒为 09:29:59。
+
+### 分级、越权与失败降级
+
+下表每行从正常样例重新开始，按[规则优先级](contract.md#分级和阻断规则)核对结果。工具、委托和模型故障通过测试替身模拟，不给公共 API 增加调试字段。
+
+| 改动或操作 | 预期 |
+| --- | --- |
+| 单区段、压力 `low`、告警码 `NONE` | `R1 / DEMO_1` |
+| 单区段，分别测试 `medium` 配 `NONE` 和 `low` 配 `ALM-07` | 两项均为 `R2 / DEMO_2` |
+| 压力调至 `high`，或另一次仅将行车影响清单改为 `["SEC-01","SEC-02"]` | 两项均为 `R3 / DEMO_3`。第二项草稿区段应为“SEC-01、SEC-02”，三域停车区间仍一致 |
+| 设备区间改为 `SEC-02`，客运记录置 `null` | 剩余两域结论冲突，优先 `R_CONFLICT`，状态为 `needs_consultation` |
+| 请求中添加 `broadcast`，或在客运记录中加入 `device_id` | 422，检查 `error.path`，未调用任何 Agent |
+| 委托缺少六项之一，或客运委托试图读取设备记录 | 校验器拒绝派发该任务。专业域只能收到公共标识、本域数据和自己的工具，上层仅接收业务结论 |
+| 让客运超时、伪造证据编号或篡改人数 | 客运降级为待核实，保留行车和设备结论，命中 `R_INCOMPLETE`。迟到结果不得覆盖已保存结果 |
+| 三域确认且一致，上层超时、草稿区间错误或添加恢复时间 | 命中 `R_ERROR`。若原本已满足冲突或缺失条件，上层失败仍优先使用相应阻断规则 |
+
+三个阻断规则的 `response_level` 和 `draft` 均应为 `null`。对 `ready` 结果逐字核对[固定模板](contract.md#统一口径和版本)，确认来源只有 `operations`。
+
+## 同一事件的版本与重试
+
+[sequence.json](examples/sequence.json) 是测试清单，**不能直接 POST**。逐步复制同目录的 `base` 请求，覆盖清单的 `event_id`、步骤的 `run_id`、`snapshot_at` 和 `inputs.passenger.observed_at`。`expect` 仅供断言，其中 `current_*` 表示随后查询当前结果的预期值。
+
+| 步骤 | 提交内容 | 本次返回 | 当前草稿 |
+| --- | --- | --- | --- |
+| 1–3 | 正常 → 冲突 → 恢复 | 三次 200 | 第 1 版 → 无 → 第 2 版 |
+| 4 | 完整重发第 1 步 | 200，原始第 1 版 | 仍为第 2 版 |
+| 5 | 沿用第 3 步运行编号，更改时点 | 409，编号冲突 | 仍为第 2 版 |
+| 6 | 使用新运行编号，提交过期时点 | 409，快照过期 | 仍为第 2 版 |
+
+离线服务运行时，从根目录执行以下检查。脚本每轮给事件和运行编号添加同一个随机后缀，保留轮内重试关系，可重复运行。第 4 步还会对比整份历史响应。
+
+```bash
+uv run python - <<'PY'
+import json
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+from uuid import uuid4
+
+root = Path("docs/examples")
+plan = json.loads((root / "sequence.json").read_text(encoding="utf-8"))
+suffix = "-" + uuid4().hex[:12].upper()
+event = plan["event_id"] + suffix
+api = "http://127.0.0.1:8000/api/v1"
+history = {}
+
+def version(result):
+    draft = result["situation"]["draft"]
+    return None if draft is None else draft["version"]
+
+for index, step in enumerate(plan["steps"], 1):
+    expected = step["expect"]
+    data = json.loads((root / step["base"]).read_text(encoding="utf-8"))
+    run = step["run_id"] + suffix
+    data.update(event_id=event, run_id=run, snapshot_at=step["snapshot_at"])
+    data["inputs"]["passenger"]["observed_at"] = step["observed_at"]
+    request = Request(api + "/assessments", data=json.dumps(data).encode(),
+                      headers={"Content-Type": "application/json"})
+    try:
+        with urlopen(request, timeout=45) as response:
+            status, result = response.status, json.load(response)
+    except HTTPError as error:
+        status, result = error.code, json.load(error)
+    assert status == expected["http_status"], (index, status, result)
+    if status == 200:
+        assert result["event_id"] == event and result["run_id"] == run, index
+        assert result["mode"] == "replay" and result["snapshot_at"] == data["snapshot_at"], index
+        for key in ("rule_id", "response_level"):
+            assert result["situation"][key] == expected[key], (index, key)
+        assert version(result) == expected["draft_version"], index
+        if run in history:
+            assert result == history[run], index
+        history[run] = result
+    with urlopen(f"{api}/events/{event}/current", timeout=10) as response:
+        current = json.load(response)
+    assert current == history[expected["current_run_id"] + suffix], index
+    assert version(current) == expected["current_draft_version"], index
+    print("OK", index, event, run, status, version(current))
+PY
+```
+
+## 审计、模型与页面复核
+
+1. **追溯一次运行**　用上面打印的成功运行编号请求 `GET /api/v1/runs/{run_id}/audit`。按记录顺序核对派发、各域判断、汇总和版本，检查事件、时点、运行编号、模式、证据、命中规则与降级原因。三域完成顺序可变，上层必须等三份结论归位。第 4 步重试不得新增草稿版本。用未登记的编号查运行或事件，应返回 404。
+2. **切换模型**　回放应在没有密钥时完成，不调用外部模型。真实模型测试在服务端配置 `LLM_BASE_URL`、`LLM_MODEL` 和 `LLM_API_KEY`，将启动命令中的模式改为 `AGENT_MODE=model`。用新事件和新运行编号复测正常与冲突场景，确认实际调用、响应和审计模式一致。配置缺失要明确报错，调用失败按层降级，不得转为回放。未接通模型时标注“未验证”。截图、日志和提交不得含密钥。
+3. **检查页面**　按[前端说明](../frontend/README.md)启动并构建。业务页面就绪后，在页面按第 1–3 步提交一组新事件快照，核对三域依据、级别、模式和唯一草稿区域。冲突时旧稿应消失，恢复后只出现第 2 版。重试旧请求或切换事件时，界面不能用迟到响应覆盖当前结果。页面只供审核，没有控车或广播入口。
+
+验收记录至少写明提交版本、测试模式、场景、事件及运行编号、预期与实际结果。失败时附脱敏的错误路径或审计记录，区分已通过、未通过和未执行的项目。

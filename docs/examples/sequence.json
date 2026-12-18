@@ -1,0 +1,65 @@
+{
+  "event_id": "EVT-045-SEQ",
+  "steps": [
+    {
+      "base": "normal.request.json",
+      "run_id": "RUN-SEQ-01",
+      "snapshot_at": "2026-01-15T09:30:00+08:00",
+      "observed_at": "2026-01-15T09:29:30+08:00",
+      "expect": {
+        "http_status": 200, "rule_id": "R2", "response_level": "DEMO_2", "draft_version": 1,
+        "current_run_id": "RUN-SEQ-01", "current_draft_version": 1
+      }
+    },
+    {
+      "base": "conflict.request.json",
+      "run_id": "RUN-SEQ-02",
+      "snapshot_at": "2026-01-15T09:31:00+08:00",
+      "observed_at": "2026-01-15T09:30:30+08:00",
+      "expect": {
+        "http_status": 200, "rule_id": "R_CONFLICT", "response_level": null, "draft_version": null,
+        "current_run_id": "RUN-SEQ-02", "current_draft_version": null
+      }
+    },
+    {
+      "base": "normal.request.json",
+      "run_id": "RUN-SEQ-03",
+      "snapshot_at": "2026-01-15T09:32:00+08:00",
+      "observed_at": "2026-01-15T09:31:30+08:00",
+      "expect": {
+        "http_status": 200, "rule_id": "R2", "response_level": "DEMO_2", "draft_version": 2,
+        "current_run_id": "RUN-SEQ-03", "current_draft_version": 2
+      }
+    },
+    {
+      "base": "normal.request.json",
+      "run_id": "RUN-SEQ-01",
+      "snapshot_at": "2026-01-15T09:30:00+08:00",
+      "observed_at": "2026-01-15T09:29:30+08:00",
+      "expect": {
+        "http_status": 200, "rule_id": "R2", "response_level": "DEMO_2", "draft_version": 1,
+        "current_run_id": "RUN-SEQ-03", "current_draft_version": 2
+      }
+    },
+    {
+      "base": "normal.request.json",
+      "run_id": "RUN-SEQ-03",
+      "snapshot_at": "2026-01-15T09:33:00+08:00",
+      "observed_at": "2026-01-15T09:32:30+08:00",
+      "expect": {
+        "http_status": 409,
+        "current_run_id": "RUN-SEQ-03", "current_draft_version": 2
+      }
+    },
+    {
+      "base": "normal.request.json",
+      "run_id": "RUN-SEQ-04",
+      "snapshot_at": "2026-01-15T09:31:30+08:00",
+      "observed_at": "2026-01-15T09:31:00+08:00",
+      "expect": {
+        "http_status": 409,
+        "current_run_id": "RUN-SEQ-03", "current_draft_version": 2
+      }
+    }
+  ]
+}

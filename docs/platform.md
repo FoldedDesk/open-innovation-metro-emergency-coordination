@@ -23,13 +23,13 @@ flowchart TD
 
 1. **接收**　校验请求并登记运行。只把公共标识和本域的那份输入放进委托，不把完整请求或数据库连接交给 Agent。
 2. **并发**　调度器先调用契约校验器，再用 `asyncio.gather` 等待三个独立任务。每个任务用 `asyncio.timeout` 单独限时，首版预算每域 15 秒。域内捕获超时、模型错误和校验失败，转换成该域的待处理结论，其他域照常完成。
-3. **汇合**　按域名归位，不按返回顺序赋值。核对 `event_id`、`snapshot_at`、`run_id`，迟到或串号的结果不得替换本次结论。三域位置齐全后，再派发一次上层委托。
+3. **汇合**　调度器在派发时保存每个任务对应的域名、`event_id`、`snapshot_at` 和 `run_id`。完成时用这份上下文核对并归位，不按完成顺序赋值。Agent 仅返回本域业务对象，不在结论里重复写入标识。迟到或串号的结果不得替换本次结论。三份结论齐全后，再派发一次上层委托。
 4. **汇总**　上层只读取三份结论，调用态势与口径工具包。上层同样限时 15 秒。失败时保留三域结论，按[分级和阻断规则](contract.md#分级和阻断规则)降级。
 5. **保存**　由服务端复核事实、规则和草稿，分配版本，写入审计记录。只返回已持久化的结果。页面没有控车、下达指令、发布或真实广播入口。
 
 ## 文件与调用约定
 
-以下为后续实现的目标路径。现有分支和个人目录沿用[协作说明](../README.md)。共享文件由组长张东泽统筹，避免四个人各自定义同名模型。
+后端路径为开发目标。现有分支和个人目录沿用[协作说明](../CONTRIBUTING.md)。共享文件由组长张东泽统筹。具体参数和返回值见 [Agent 指南](agent-guide.md)、[Skill 指南](skill-guide.md)和[模型适配器](model.md)。
 
 | 位置 | 入口和责任 | 提交分支 |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ flowchart TD
 | `skills/contract/`、`app/contracts.py` | 张东泽维护 `validate_delegation(task)`、Pydantic 公共模型和字段校验 | `skill/contract` |
 | `skills/orchestration/`、`app/main.py`、`app/model.py` | 张东泽维护 `plan(request)`、`async def assess(request)`、HTTP 入口和模型适配器。根目录依赖文件随此分支维护 | `skill/orchestration` |
 | `skills/audit/` | 张东泽维护 `append(record)`、SQLite 持久化和按运行编号查询 | `skill/audit` |
-| [frontend/](../frontend/) | 组长张东泽统筹前端工程。`src/main.ts` 挂载 `src/App.vue`，`vite.config.ts` 配置开发代理 | `skill/orchestration` |
+| [frontend/](../frontend/) | 组长张东泽统筹[前端工程](frontend.md)。`src/main.ts` 挂载 `src/App.vue`，`vite.config.ts` 配置开发代理 | `frontend` |
 
 各后端模块自测放在自己目录下的 `tests/`，组长在 `skill/orchestration` 分支维护 `tests/integration/`。后端就绪后，从仓库根目录执行 `uv run uvicorn app.main:app --host 127.0.0.1 --port 8000`。后端检查命令为 `uv run pytest -q` 和 `uv run ruff check .`。
 
@@ -67,7 +67,7 @@ Agent 负责判断证据是否充分、选择工具和说明结论依据。Skill
 | 字段 | 示例或约束 |
 | --- | --- |
 | `goal` | 判断客流量级和疏散压力 |
-| `context` | 公共标识、目标域名 `passenger` 和 `data`。本例的 `data` 取自 `inputs.passenger`，允许显式为 `null` |
+| `context` | 包含 `schema_version`、`event_id`、`snapshot_at`、`run_id`、`domain` 和 `data`。客运的 `domain` 为 `passenger`，`data` 取自 `inputs.passenger`，允许显式为 `null` |
 | `permissions` | 只读 `inputs.passenger`，只写 `domains.passenger`，只调用 `skills/passenger` |
 | `expected_output` | [响应 Schema](schemas/response.schema.json) 的 `#/$defs/passenger` |
 | `completion_criteria` | 若确认，需有匹配的证据编号、人数、观测时点、区间和压力 |
