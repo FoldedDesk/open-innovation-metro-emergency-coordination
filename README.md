@@ -35,11 +35,33 @@ flowchart LR
 - **统一口径**　已确认的事件区间不一致时标记“待会商”。冲突或证据不足时，响应级别和草稿均为 `null`。
 - **演练范围**　只使用模拟数据。系统不控车、不发送真实广播。行车指令和对外广播由授权岗位执行。
 
-## 当前进度与启动
+## 张东泽负责的模块
 
-已提供 Vue 3、TypeScript、Vite 前端脚手架，以及接口契约和模拟样例。前端目前只显示项目标题。FastAPI 后端、业务页面、4 个 Agent 和 7 个自研 Skill 尚待实现。
+点击模块名可直接查看对应开发分支的 README、调用示例和测试方法。各分支单独向 `main` 提交 [PR](https://github.com/FoldedDesk/open-innovation-metro-emergency-coordination/pulls)。
 
-安装 Node.js 24.12.0 或更高的 24.x 版本后，从仓库根目录启动前端。
+| 模块说明 | 分支 | 主要职责 |
+| --- | --- | --- |
+| [委托契约校验器](https://github.com/FoldedDesk/open-innovation-metro-emergency-coordination/blob/skill/contract/skills/contract/README.md) | `skill/contract` | 校验公共模型、委托六项和域权限 |
+| [行车研判工具包](https://github.com/FoldedDesk/open-innovation-metro-emergency-coordination/blob/skill/operations/skills/operations/README.md) | `skill/operations` | 检查受影响区段是否包含停车区间 |
+| [行车研判 Agent](https://github.com/FoldedDesk/open-innovation-metro-emergency-coordination/blob/agent/operations/agents/operations/README.md) | `agent/operations` | 根据工具结果和证据确认影响范围或标记待采集 |
+| [审计日志器](https://github.com/FoldedDesk/open-innovation-metro-emergency-coordination/blob/skill/audit/skills/audit/README.md) | `skill/audit` | 用 SQLite 保存运行记录、历史结果和唯一当前草稿 |
+| [编排调度器](https://github.com/FoldedDesk/open-innovation-metro-emergency-coordination/blob/skill/orchestration/skills/orchestration/README.md) | `skill/orchestration` | 并行派发、汇合、失败降级、模型适配和 FastAPI 接口 |
+| [Vue 演练页面](https://github.com/FoldedDesk/open-innovation-metro-emergency-coordination/blob/frontend/frontend/README.md) | `frontend` | 预览本地样例、提交研判、核对当前快照、查询审计 |
+
+## 本地启动
+
+以上模块已合入时使用最新 `main`。**如果还有 PR 待合并**，先按[临时分支联调步骤](docs/development.md#合并前在本地联调)准备代码。以下两个终端都从仓库根目录开始。
+
+**终端一 · 启动后端**　使用 Python 3.12 和 uv。默认 `AGENT_MODE=replay`，无需模型密钥。服务读取本地 `.env`，`METRO_DB_PATH` 默认值为 `data/metro.sqlite3`。
+
+```bash
+uv sync --locked
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+集成运行会调用行车 Agent 和行车工具包。客运、设备、态势与口径模块尚未接齐时，离线回放可用标明身份的本地替身走通流程。切换到 [`model` 模式](docs/model.md)后，缺失的模块按层降级。验证各成员的实现和真实模型调用需分别查看[测试与审计记录](docs/testing.md)。
+
+**终端二 · 启动前端**　建议 Node.js 24.12.0 或更高的 24.x 版本。只看本地样例可单独运行这一步。
 
 ```bash
 cd frontend
@@ -47,7 +69,7 @@ npm ci
 npm run dev
 ```
 
-打开 [本地页面](http://127.0.0.1:5173)。无需密钥或后端。也可以直接对照[模拟请求](docs/examples/normal.request.json)和[预期响应](docs/examples/normal.response.json)开始开发。
+打开[演练页面](http://127.0.0.1:5173)。在“本地样例”切换三种场景，或进入“后端联调”点击“提交研判”。先提交“三域确认”，再勾选“沿用当前事件”，依次提交“区间冲突”和“三域确认”。离线回放时应依次看到第 1 版草稿、待会商且无草稿、第 2 版草稿。点击“审计轨迹”可按运行编号回看每层决定。
 
 ## 仓库与文档
 

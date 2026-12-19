@@ -29,25 +29,25 @@ flowchart TD
 
 ## 文件与调用约定
 
-后端路径为开发目标。现有分支和个人目录沿用[协作说明](../CONTRIBUTING.md)。共享文件由组长张东泽统筹。具体参数和返回值见 [Agent 指南](agent-guide.md)、[Skill 指南](skill-guide.md)和[模型适配器](model.md)。
+现有分支和个人目录沿用[协作说明](../CONTRIBUTING.md)。共享文件由组长张东泽统筹。具体参数和返回值见 [Agent 指南](agent-guide.md)、[Skill 指南](skill-guide.md)和[模型适配器](model.md)。[各模块 README](../README.md#张东泽负责的模块)提供调用示例与测试命令。
 
 | 位置 | 入口和责任 | 提交分支 |
 | --- | --- | --- |
 | `agents/<域名>/agent.py` | 每人实现 `async def run(task, *, tools, model)`，接收本域委托，返回下表指定的单个对象 | 各自的 `agent/<域名>` |
 | `skills/<域名>/toolkit.py` | 各自实现同步纯函数 `evaluate(data)`。返回可核对的计算结果，不访问模型或其他专业域 | 各自的 `skill/<域名>` |
 | `skills/contract/`、`app/contracts.py` | 张东泽维护 `validate_delegation(task)`、Pydantic 公共模型和字段校验 | `skill/contract` |
-| `skills/orchestration/`、`app/main.py`、`app/model.py` | 张东泽维护 `plan(request)`、`async def assess(request)`、HTTP 入口和模型适配器。根目录依赖文件随此分支维护 | `skill/orchestration` |
-| `skills/audit/` | 张东泽维护 `append(record)`、SQLite 持久化和按运行编号查询 | `skill/audit` |
+| `skills/orchestration/`、`app/main.py`、`app/model.py`、`app/replay.py` | 张东泽维护 `plan(request)`、`async def assess(request)`、HTTP 入口、模型适配器和离线回放。根目录依赖文件随此分支维护 | `skill/orchestration` |
+| `skills/audit/` | 张东泽维护 `AuditStore`。调用 `begin` 预留运行，`append` 写入分层记录，`finish` 提交结果或 `abort` 释放预留。通过 `current` 和 `audit` 查询 | `skill/audit` |
 | [frontend/](../frontend/) | 组长张东泽统筹[前端工程](frontend.md)。`src/main.ts` 挂载 `src/App.vue`，`vite.config.ts` 配置开发代理 | `frontend` |
 
-各后端模块自测放在自己目录下的 `tests/`，组长在 `skill/orchestration` 分支维护 `tests/integration/`。后端就绪后，从仓库根目录执行 `uv run uvicorn app.main:app --host 127.0.0.1 --port 8000`。后端检查命令为 `uv run pytest -q` 和 `uv run ruff check .`。
+各后端模块自测放在自己目录下的 `tests/`，组长在 `skill/orchestration` 分支维护 `tests/integration/`。按[开发环境](development.md#后端启动与自测)同步依赖、测试并启动后端。默认写入 `data/metro.sqlite3`。同一事件以最新已完成的快照为准，当前草稿允许为空，不能回退到最近一份非空草稿。
 
 ### 前端开发与联调
 
-1. **独立启动**　在 [frontend/](../frontend/README.md) 执行 `npm ci` 和 `npm run dev`，访问 `http://127.0.0.1:5173`。当前只有项目标题，不会自动请求后端。
-2. **接入接口**　后端上线后，前端按[接口契约](contract.md)使用 `/api/v1/…` 相对路径，保留 JSON 的 `snake_case` 字段。[Vite 开发代理](https://vite.dev/config/server-options#server-proxy)保留原路径，转发至 `127.0.0.1:8000`。模型配置和密钥只留在服务端。
+1. **独立启动**　在 [frontend/](../frontend/README.md) 执行 `npm ci` 和 `npm run dev`，访问 `http://127.0.0.1:5173`。“本地样例”直接读取三组模拟数据，无需启动服务。
+2. **接入接口**　切换到“后端联调”，提交研判、查询快照或查看审计时按[接口契约](contract.md)使用 `/api/v1/…` 相对路径，保留 JSON 的 `snake_case` 字段。[Vite 开发代理](https://vite.dev/config/server-options#server-proxy)保留原路径，转发至 `127.0.0.1:8000`。模型配置和密钥只留在服务端。
 3. **展示结果**　HTTP 200 也可能表示待会商。只在当前事件的最新结果为 `ready` 且 `draft` 非空时展示草稿。切换事件、状态未知或待处理时清空旧稿。重试后用 `GET /api/v1/events/{event_id}/current` 核对当前结果，忽略旧请求的迟到响应。
-4. **构建演示**　在 `frontend/` 执行 `npm run build`，类型检查通过后输出到 `frontend/dist/`。后端实现时先注册 API，再用 [FastAPI 静态文件](https://fastapi.tiangolo.com/tutorial/static-files/)托管该目录。未知 API 路径应返回 404，不能回退为页面。构建产物不提交到 Git。
+4. **构建演示**　在 `frontend/` 执行 `npm run build`，类型检查通过后输出到 `frontend/dist/`。再启动后端，由 [FastAPI 静态文件](https://fastapi.tiangolo.com/tutorial/static-files/)托管该目录。未知 API 路径应返回 404，不能回退为页面。构建产物不提交到 Git。
 
 ### 四个 Agent 与四个专属 Skill
 
@@ -77,7 +77,9 @@ Agent 负责判断证据是否充分、选择工具和说明结论依据。Skill
 
 ## 模型、演示页面与审计
 
-- **离线回放**　`AGENT_MODE=replay` 为默认值。用本地固定的模型替身返回预设判断，仍走真实的调度、工具、校验和审计流程。页面标出“离线回放”。回放用于验证工程流程，不能作为真实模型推理的证明。
+- **离线回放**　`AGENT_MODE=replay` 为默认值。模型适配器在本地根据模拟事实生成候选结论。调度器按固定域名加载 Agent 和工具包。行车域必须使用实际模块。其余三个域若缺少配对的 Agent 或工具包，可在回放时用本地替身完成联调。已加载模块运行失败时执行降级。页面标出“离线回放”。
 - **模型模式**　`AGENT_MODE=model`。后端适配器读取 `LLM_BASE_URL`、`LLM_MODEL`、`LLM_API_KEY`，按所选服务的配置发起请求。演练数据仅传授权片段。模型结果必须解析成规定对象并通过事实校验。配置缺失时明确报错，调用失败按层降级，禁止悄悄切换回放。密钥不得进入前端、样例、日志或 Git。
 - **演示页面**　显示当前模式、事件编号、态势时点、三域结论和依据、响应级别及命中规则。只显示一块当前草稿区域，标明“演练草稿，待授权岗位审核”。状态变化时按最新运行更新区域，草稿为 `null` 时清除旧文案并显示原因。
 - **审计**　每次派发、域结论、汇总和版本更新均记一条记录。公共字段为 `event_id`、`snapshot_at`、`run_id`、`recorded_at`、`layer`、`agent`、`mode`。内容包括脱敏的 `input`、`output`、简短的 `decision`、`rule_ids`、`error_code`。汇总层另记 `response_level`、`draft_version`，没有取值时记 `null`。按 `run_id` 可还原本次输入、决定与结果，不记录模型内部思维过程。
+
+复核时查看 `domain` 和 `situation` 记录的 `implementation`。实际模块标为 `agent`，本地替身标为 `replay_stand_in`，模块不可用等未执行的情况标为 `unavailable`。结合 `error_code`、`model_calls` 和 `skip_reason` 判断执行结果。汇总阶段只产生草稿候选，最终版本以事务提交的 `version` 记录为准。

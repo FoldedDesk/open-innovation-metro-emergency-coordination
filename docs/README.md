@@ -1,11 +1,12 @@
 # CASE 45 开发规范 v1.0
 
-四个人共用一个 Vue 前端、一套 Python 服务和一套 JSON 格式。首版面向 **5–6 天课程演练**，只使用虚构数据。前端脚手架已可独立启动，后端目前提供接口契约和样例，尚无可运行的研判服务。
+四个人共用一个 Vue 前端、一套 Python 服务和一套 JSON 格式。首版面向 **5–6 天课程演练**，只使用虚构数据。可独立预览前端样例，也可在[集成环境](development.md#合并前在本地联调)启动后端、回放研判并核对审计。
 
 | 我现在要做什么 | 先看哪里 |
 | --- | --- |
 | 领取个人任务 | [张东泽](members/张东泽.md) · [徐潘磊](members/徐潘磊.md) · [俞章喆](members/俞章喆.md) · [肖珺](members/肖珺.md) |
 | 安装环境、切换分支和提交 PR | [开发环境与代码约定](development.md) · [协作流程](../CONTRIBUTING.md) |
+| 找到各模块用法或联调前后端 | [张东泽负责的六个模块](../README.md#张东泽负责的模块) · [本地启动](../README.md#本地启动) · [回放验收](testing.md#离线回放验收) |
 | 启动前端、检查类型或打包 | [前端使用说明](../frontend/README.md) · [前端联调](frontend.md) |
 | 编写模块并接入模型 | [平台设计](platform.md) · [Agent](agent-guide.md) · [Skill](skill-guide.md) · [模型适配器](model.md) |
 | 确认字段、状态、演练分级、冲突和口径版本 | [输入与结论契约](contract.md) |
@@ -17,12 +18,12 @@
 | 层次 | 首版选型 | 约定 |
 | --- | --- | --- |
 | 后端环境 | Python 3.12、uv | 共用一个 Python 虚拟环境。实现阶段由组长维护根目录 `pyproject.toml` 和 `uv.lock`，组员用 `uv sync --locked` 同步依赖。 |
-| Web 服务 | FastAPI + Uvicorn | 单进程、单 worker，开发时只监听 `127.0.0.1:8000`。后续演示部署由 FastAPI 同源托管前端构建产物。 |
+| Web 服务 | FastAPI + Uvicorn | 单进程、单 worker，开发时只监听 `127.0.0.1:8000`。启动时若已有前端构建产物，可由 FastAPI 同源托管。 |
 | 前端 | [Vue 3 官方脚手架](https://vuejs.org/guide/quick-start.html) + TypeScript + Vite | 工程位于 [frontend/](../frontend/)，统一使用 npm 和 `package-lock.json`。建议 Node.js 24.12.0 以上的 24.x。开发端口为 5173，`/api/` 请求通过 Vite 转发到后端。 |
 | 数据模型 | [Pydantic 2](https://docs.pydantic.dev/latest/concepts/models/) + [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) | Python 内传递有类型的对象，HTTP 使用 UTF-8 JSON。统一拒绝额外字段，禁止字符串数字自动转为人数。 |
 | 层级编排 | Python [asyncio](https://docs.python.org/3.12/library/asyncio-task.html) | 组长自研调度器。三个专业域并行，结果汇合后再交给态势与口径 Agent。四个 Agent、七个 Skill 均由组员编写。 |
 | 模型接入 | [HTTPX AsyncClient](https://www.python-httpx.org/async/) + 兼容 [Chat Completions](https://developers.openai.com/api/reference/resources/chat) 的后端适配器 | 使用统一配置选择模型，支持无密钥的离线回放。一个 Agent 只看到被授权的数据。 |
-| 记录与追溯 | Python 标准库 `sqlite3` | 本地 SQLite 事务保存运行结果、当前草稿指针、历史版本与审计记录。数据库和环境变量文件不提交。 |
+| 记录与追溯 | Python 标准库 `sqlite3` | 本地 SQLite 保存运行结果、历史版本与审计记录，按最新已完成快照确定当前草稿。数据库和环境变量文件不提交。 |
 | 测试与规范 | pytest、jsonschema 4、Ruff | 分别用于业务测试、JSON 契约校验、格式与静态检查。Python 文件名和字段统一用 `snake_case`。 |
 
 ## 联调样例
