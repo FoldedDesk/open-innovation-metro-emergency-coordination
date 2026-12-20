@@ -1,0 +1,29 @@
+[project]
+name = "metro-emergency-coordination"
+version = "0.1.0"
+description = "CASE 45 城市轨交应急处置协同演练"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "httpx>=0.27,<1",
+  "pydantic>=2.10,<3",
+  "python-dotenv>=1,<2",
+  "uvicorn>=0.32,<1",
+]
+
+[dependency-groups]
+dev = [
+  "httpx2>=2,<3",
+  "jsonschema[format]>=4.23,<5",
+  "pytest>=8.3,<10",
+  "ruff>=0.11,<1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+addopts = "--import-mode=importlib"
+testpaths = ["skills", "agents", "tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
