@@ -2,7 +2,7 @@
 
 [开发规范](README.md) · [Skill 接口](skill-guide.md) · [模型接入](model.md) · [测试与验收](testing.md)
 
-先在自己的 `skill/<域名>` 分支完成工具包。工具包合入 `main` 后，按[协作流程](../CONTRIBUTING.md)同步到 `agent/<域名>`，再开发 Agent。以下是待实现的内部接口，可用样例独立编写测试。
+先在自己的 `skill/<域名>` 分支完成工具包。工具包合入 `main` 后，按[协作流程](../CONTRIBUTING.md)同步到 `agent/<域名>`，再开发 Agent。按以下内部接口独立编写测试。联调时用[审计记录](testing.md#审计模型与页面复核)确认所属域执行了自己的代码。
 
 ## 入口和读写边界
 
