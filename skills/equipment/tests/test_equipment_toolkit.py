@@ -1,18 +1,14 @@
 """设备域工具包测试。
 
-覆盖任务书自测清单：ALM-07 / NONE / null 三种告警码、设备编号缺失、整条记录
-缺失、证据与区间保留、纯函数性（相同输入结果一致、输入不被修改）。
+覆盖任务书自测清单与 Issue #9 的九组非法输入拒绝用例：配对规则、缺失降
+级、冲突样例区间保留、纯函数性，以及编号、区段和时点的契约校验。
 """
 
-from __future__ import annotations
+from copy import deepcopy
 
-import copy
-import sys
-from pathlib import Path
+import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from toolkit import evaluate  # noqa: E402
+from skills.equipment.toolkit import evaluate
 
 SNAPSHOT_AT = "2026-01-15T09:30:00+08:00"
 
@@ -24,8 +20,8 @@ RECORD = {
 }
 
 
-def call(record):
-    return evaluate({"snapshot_at": SNAPSHOT_AT, "record": record})
+def call(record, *, snapshot_at=SNAPSHOT_AT):
+    return evaluate({"snapshot_at": snapshot_at, "record": record})
 
 
 def test_alarm_present_is_confirmed_pair():
@@ -41,23 +37,20 @@ def test_alarm_present_is_confirmed_pair():
 
 
 def test_no_alarm_none_still_pairs():
-    record = {**RECORD, "alarm_code": "NONE"}
-    result = call(record)
+    result = call({**RECORD, "alarm_code": "NONE"})
     assert result["pair_complete"] is True
     assert result["has_alarm"] is False
 
 
 def test_alarm_unknown_pairs_incomplete():
-    record = {**RECORD, "alarm_code": None}
-    result = call(record)
+    result = call({**RECORD, "alarm_code": None})
     assert result["pair_complete"] is False
     assert result["has_alarm"] is None
     assert result["evidence_id"] == "EQ-01"
 
 
 def test_device_unknown_pairs_incomplete():
-    record = {**RECORD, "device_id": None}
-    result = call(record)
+    result = call({**RECORD, "device_id": None})
     assert result["pair_complete"] is False
     assert result["has_alarm"] is None
 
@@ -76,7 +69,7 @@ def test_missing_record_keeps_all_keys_null():
 
 
 def test_record_is_kept_intact_and_result_deterministic():
-    record = copy.deepcopy(RECORD)
+    record = deepcopy(RECORD)
     first = call(record)
     second = call(record)
     assert first == second
@@ -84,38 +77,52 @@ def test_record_is_kept_intact_and_result_deterministic():
 
 
 def test_extra_argument_keys_fail_validation():
-    data = {"snapshot_at": SNAPSHOT_AT, "record": RECORD, "extra": 1}
-    try:
-        evaluate(data)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("缺少额外字段校验")
+    with pytest.raises(ValueError):
+        evaluate({"snapshot_at": SNAPSHOT_AT, "record": RECORD, "extra": 1})
 
 
 def test_missing_argument_key_fails_validation():
-    try:
+    with pytest.raises(ValueError):
         evaluate({"record": None})
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("缺少参数键校验")
 
 
 def test_unknown_record_field_fails_validation():
-    record = {**RECORD, "device_id_extra": "X"}
-    try:
-        call(record)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("record 额外字段应校验失败")
+    with pytest.raises(ValueError):
+        call({**RECORD, "device_id_extra": "X"})
 
 
 def test_conflict_sample_record_is_confirmed_as_is():
     """冲突样例中设备记录完整，应确认并原样保留 SEC-02。"""
-    record = {**RECORD, "section_id": "SEC-02"}
-    result = call(record)
+    result = call({**RECORD, "section_id": "SEC-02"})
     assert result["pair_complete"] is True
     assert result["has_alarm"] is True
     assert result["section_id"] == "SEC-02"
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("device_id", " "),
+        ("alarm_code", " "),
+        ("alarm_code", "none"),
+        ("alarm_code", "A" * 65),
+        ("evidence_id", "a"),
+        ("section_id", "SEC-1"),
+    ],
+)
+def test_rejects_invalid_record_fields(field, value):
+    with pytest.raises(ValueError):
+        call({**RECORD, field: value})
+
+
+@pytest.mark.parametrize(
+    "snapshot_at",
+    [
+        "2026-02-30T09:30:00+08:00",
+        "2026-01-15T09:30:00Z",
+        "not-a-date",
+    ],
+)
+def test_rejects_invalid_snapshot_at(snapshot_at):
+    with pytest.raises(ValueError):
+        call(RECORD, snapshot_at=snapshot_at)
