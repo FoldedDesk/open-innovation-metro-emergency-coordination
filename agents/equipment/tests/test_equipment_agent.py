@@ -99,7 +99,8 @@ def test_no_alarm_confirmed():
     result = run_agent(make_task({**RECORD, "alarm_code": "NONE"}))
     assert result["status"] == "confirmed"
     assert result["facts"]["alarm_code"] == "NONE"
-    assert "无告警" in result["summary"]
+    # 摘要只陈述告警事实，不推断设备健康状态。
+    assert result["summary"] == "DEV-07 当前记录无告警。"
 
 
 def test_alarm_unknown_pending_investigation():
