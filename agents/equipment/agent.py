@@ -17,10 +17,7 @@ class DomainError(Exception):
 def _summary(result: dict) -> str:
     if result["pair_complete"]:
         if result["has_alarm"]:
-            return (
-                f"{result['device_id']} 收到 {result['alarm_code']} 告警，"
-                "故障原因尚未确认。"
-            )
+            return f"{result['device_id']} 收到 {result['alarm_code']} 告警，故障原因尚未确认。"
         return f"{result['device_id']} 无告警，设备情况正常。"
     if result["device_id"] is None:
         return "设备编号不明，告警与设备的对应关系待排查。"

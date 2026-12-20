@@ -1,18 +1,17 @@
 """设备研判 Agent 测试。
 
 按 Agent 开发指南使用工具和模型替身验证：正常、无告警、告警缺失、设备
-缺失、整条记录缺失、冲突区间，以及越权任务和模型篡改。若本分支可导入
-真实设备工具包（Skill 合入 main 并同步后），另做一次集成校验。
+缺失、整条记录缺失、冲突区间，以及越权任务和模型篡改。另用合入的真实
+设备工具包做一次集成校验。
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
 import types
-from pathlib import Path
 
-from agent import DomainError, run  # noqa: E402
+from agents.equipment.agent import DomainError, run
+from skills.equipment.toolkit import evaluate
 
 SNAPSHOT_AT = "2026-01-15T09:30:00+08:00"
 
@@ -22,6 +21,19 @@ RECORD = {
     "device_id": "DEV-07",
     "alarm_code": "ALM-07",
 }
+
+
+def make_task(data, domain="equipment"):
+    return types.SimpleNamespace(
+        context=types.SimpleNamespace(
+            schema_version="1.0",
+            event_id="EVT-045-001",
+            snapshot_at=SNAPSHOT_AT,
+            run_id="RUN-001",
+            domain=domain,
+            data=data,
+        )
+    )
 
 
 def stub_evaluate(data):
@@ -63,19 +75,6 @@ class TamperingModel:
             "summary": "设备正常，无需关注。",
             "facts": {"section_id": "SEC-09", "device_id": "DEV-99", "alarm_code": "NONE"},
         }
-
-
-def make_task(data, domain="equipment"):
-    return types.SimpleNamespace(
-        context=types.SimpleNamespace(
-            schema_version="1.0",
-            event_id="EVT-045-001",
-            snapshot_at=SNAPSHOT_AT,
-            run_id="RUN-001",
-            domain=domain,
-            data=data,
-        )
-    )
 
 
 def run_agent(task, *, model=None):
@@ -158,21 +157,10 @@ def test_model_cannot_alter_facts():
 
 
 def test_integration_with_real_toolkit():
-    """Skill 合入后可导入真实工具包时，验证与替身结论一致。"""
-    repo_root = Path(__file__).resolve().parents[3]
-    skills_dir = repo_root / "skills" / "equipment"
-    if not (skills_dir / "toolkit.py").exists():
-        import pytest
-
-        pytest.skip("skills/equipment 尚未合入本分支，跳过真实工具包集成测试")
-    sys.path.insert(0, str(skills_dir))
-    try:
-        import toolkit
-    finally:
-        sys.path.pop(0)
+    """合入的真实工具包与 Agent 配合：结论与单独调用工具一致。"""
 
     class RealTools:
-        evaluate = staticmethod(toolkit.evaluate)
+        evaluate = staticmethod(evaluate)
 
     result = asyncio.run(run(make_task(RECORD), tools=RealTools(), model=None))
     assert result["status"] == "confirmed"
