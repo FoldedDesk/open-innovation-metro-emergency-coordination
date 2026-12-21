@@ -97,10 +97,22 @@ def test_record_is_kept_intact_and_result_deterministic():
     assert record == RECORD  # 输入未被修改
 
 
-def test_result_does_not_alias_input():
-    """返回列表等可变值时不得与输入共享对象。"""
-    result = call(RECORD)
-    assert result["evidence_id"] == RECORD["evidence_id"]
+def test_mutating_result_does_not_affect_input_or_next_call():
+    """修改一次返回值后，原输入与下一次返回值都不得受影响。"""
+    record = deepcopy(RECORD)
+    result = call(record)
+    result["evidence_id"] = "PAX-FORGED"
+    result["section_id"] = "SEC-99"
+    result["pressure"] = "high"
+    assert record == RECORD  # 输入未被返回值修改波及
+    assert call(record) == evaluate({"snapshot_at": SNAPSHOT_AT, "record": RECORD})
+
+
+def test_section_ids_are_kept_verbatim():
+    """不同于 SEC-01 的合法区间应原样保留，不改写、不校验业务含义。"""
+    for section in ("SEC-02", "SEC-000001", "SEC-123456"):
+        result = call({**RECORD, "section_id": section})
+        assert result["section_id"] == section
 
 
 def test_extra_argument_keys_fail_validation():
@@ -139,6 +151,11 @@ def test_unknown_record_field_fails_validation():
         ("pressure", "HIGH"),
         ("pressure", "severe"),
         ("pressure", None),
+        ("pressure", ["medium"]),  # 不可哈希值不得抛 TypeError
+        ("pressure", {"level": "high"}),
+        ("pressure", {}),
+        ("pressure", 3),
+        ("pressure", True),
         ("observed_at", "2026-01-15T09:29:30Z"),
         ("observed_at", "not-a-date"),
         ("observed_at", None),

@@ -59,7 +59,8 @@ def evaluate(data: dict) -> dict:
         raise ValueError("Invalid passenger_count")
 
     pressure = record["pressure"]
-    if pressure not in _PRESSURE:
+    # Check the type first: unhashable values like lists raise TypeError on set lookup.
+    if not isinstance(pressure, str) or pressure not in _PRESSURE:
         raise ValueError("Invalid pressure")
 
     # Signed elapsed seconds: negative means the sample is newer than the snapshot.
