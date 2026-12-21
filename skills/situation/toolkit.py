@@ -59,9 +59,7 @@ def _check_facts(domain: str, facts: dict) -> dict:
             raise ValueError("Invalid passenger_count")
         if facts["pressure"] not in ("low", "medium", "high"):
             raise ValueError("Invalid pressure")
-        checked.update(
-            observed_at=observed, passenger_count=count, pressure=facts["pressure"]
-        )
+        checked.update(observed_at=observed, passenger_count=count, pressure=facts["pressure"])
     else:
         _check_id(facts["device_id"], "device_id")
         _check_id(facts["alarm_code"], "alarm_code")
@@ -126,8 +124,7 @@ def evaluate(data: dict) -> dict:
         ):
             rule_id, response_level = "R3", "DEMO_3"
         elif (
-            facts["passenger"]["pressure"] == "medium"
-            or facts["equipment"]["alarm_code"] != "NONE"
+            facts["passenger"]["pressure"] == "medium" or facts["equipment"]["alarm_code"] != "NONE"
         ):
             rule_id, response_level = "R2", "DEMO_2"
         else:

@@ -68,17 +68,21 @@ def with_facts(conclusion, **changes):
 
 def test_normal_sample_hits_r2():
     data = snapshot()
-    assert evaluate(data) == evaluate(data) == {
-        "pending_domains": [],
-        "sections": {
-            "operations": "SEC-01",
-            "passenger": "SEC-01",
-            "equipment": "SEC-01",
-        },
-        "rule_id": "R2",
-        "response_level": "DEMO_2",
-        "draft_fields": {"section_id": "SEC-01", "affected_sections": ["SEC-01"]},
-    }
+    assert (
+        evaluate(data)
+        == evaluate(data)
+        == {
+            "pending_domains": [],
+            "sections": {
+                "operations": "SEC-01",
+                "passenger": "SEC-01",
+                "equipment": "SEC-01",
+            },
+            "rule_id": "R2",
+            "response_level": "DEMO_2",
+            "draft_fields": {"section_id": "SEC-01", "affected_sections": ["SEC-01"]},
+        }
+    )
     assert data == snapshot()
 
 
@@ -98,7 +102,9 @@ def test_result_is_isolated_from_input():
 
 
 def test_r1_when_pressure_low_and_no_alarm():
-    result = evaluate(snapshot(pax=with_facts(PAX, pressure="low"), eq=with_facts(EQ, alarm_code="NONE")))
+    result = evaluate(
+        snapshot(pax=with_facts(PAX, pressure="low"), eq=with_facts(EQ, alarm_code="NONE"))
+    )
     assert result["rule_id"] == "R1"
     assert result["response_level"] == "DEMO_1"
     assert result["draft_fields"] == {"section_id": "SEC-01", "affected_sections": ["SEC-01"]}
@@ -115,7 +121,9 @@ def test_r3_for_second_affected_section_keeps_original_order():
 
 
 def test_r3_for_high_pressure_alone():
-    result = evaluate(snapshot(pax=with_facts(PAX, pressure="high"), eq=with_facts(EQ, alarm_code="NONE")))
+    result = evaluate(
+        snapshot(pax=with_facts(PAX, pressure="high"), eq=with_facts(EQ, alarm_code="NONE"))
+    )
     assert result["rule_id"] == "R3"
     assert result["response_level"] == "DEMO_3"
 
@@ -162,9 +170,7 @@ def test_conflict_sample():
 
 
 def test_conflict_precedes_missing_domain():
-    result = evaluate(
-        snapshot(pax=PENDING["passenger"], eq=with_facts(EQ, section_id="SEC-02"))
-    )
+    result = evaluate(snapshot(pax=PENDING["passenger"], eq=with_facts(EQ, section_id="SEC-02")))
     assert result["rule_id"] == "R_CONFLICT"
     assert result["pending_domains"] == ["passenger"]
     assert result["response_level"] is None
@@ -174,7 +180,9 @@ def test_conflict_precedes_missing_domain():
 def test_conflict_precedes_ready_rules():
     ops = with_facts(OPS, affected_sections=["SEC-02", "SEC-01"])
     result = evaluate(
-        snapshot(ops=ops, pax=with_facts(PAX, pressure="high"), eq=with_facts(EQ, section_id="SEC-02"))
+        snapshot(
+            ops=ops, pax=with_facts(PAX, pressure="high"), eq=with_facts(EQ, section_id="SEC-02")
+        )
     )
     assert result["rule_id"] == "R_CONFLICT"
     assert result["response_level"] is None
@@ -189,7 +197,11 @@ def test_conflict_precedes_ready_rules():
         {},
         {"snapshot_at": AT},
         {"domains": {"operations": OPS, "passenger": PAX, "equipment": EQ}},
-        {"snapshot_at": AT, "domains": {"operations": OPS, "passenger": PAX, "equipment": EQ}, "extra": 1},
+        {
+            "snapshot_at": AT,
+            "domains": {"operations": OPS, "passenger": PAX, "equipment": EQ},
+            "extra": 1,
+        },
     ],
 )
 def test_reject_wrong_envelope(bad):
@@ -210,8 +222,10 @@ def test_reject_wrong_envelope(bad):
     ],
 )
 def test_reject_bad_snapshot_at(at):
+    data = snapshot()
+    data["snapshot_at"] = at
     with pytest.raises(ValueError):
-        evaluate({"snapshot_at": at, "domains": {}})
+        evaluate(data)
 
 
 @pytest.mark.parametrize(
