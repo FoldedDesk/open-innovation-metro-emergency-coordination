@@ -12,8 +12,7 @@ from agents.situation.agent import run
 EXAMPLES = Path(__file__).resolve().parents[3] / "docs" / "examples"
 
 TEMPLATE = (
-    "【演练草稿·待审核】列车在 SEC-01 区间停车，受影响区段为 SEC-01。"
-    "后续信息以授权岗位发布为准。"
+    "【演练草稿·待审核】列车在 SEC-01 区间停车，受影响区段为 SEC-01。后续信息以授权岗位发布为准。"
 )
 NORMAL_CHECKS = {
     "pending_domains": [],
