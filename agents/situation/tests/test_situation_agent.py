@@ -70,8 +70,15 @@ def test_injection_and_exact_scope(task, tools, model):
     tools.evaluate.assert_called_once_with(data)
     model.generate.assert_awaited_once()
     args = model.generate.await_args.kwargs
-    assert args["payload"] == {**data, "domain": "situation", "checks": NORMAL_CHECKS}
+    assert args["payload"] == {
+        **data,
+        "domain": "situation",
+        "checks": NORMAL_CHECKS,
+        "draft_text": TEMPLATE,
+    }
     assert "SEC-01" not in args["system"]
+    assert "逐字照录" in args["system"]
+    assert 'sources 必须为 ["operations"]' in args["system"]
     result["draft"]["text"] += "故障原因为信号故障。"
     assert task.context.data == example("normal.response")["domains"]
 
@@ -214,6 +221,12 @@ def test_r3_for_second_section_keeps_original_order(task, tools, model):
         },
     }
     assert assess(task, tools, model) == model.generate.return_value
+    args = model.generate.await_args.kwargs
+    assert args["payload"]["draft_text"] == (
+        "【演练草稿·待审核】列车在 SEC-01 区间停车，受影响区段为 SEC-02、SEC-01。"
+        "后续信息以授权岗位发布为准。"
+    )
+    assert "顿号连接" in args["system"]
 
 
 def test_r3_for_high_pressure_alone(task, tools, model):

@@ -9,9 +9,12 @@ _SYSTEM = (
     "你是模拟区间停车事件的态势汇总员。只依据 domains 的三份域结论和 checks 的核对结果作答，"
     "不得新增、修改或补全任何事实。按判定顺序先检查已确认事件区间是否冲突，再检查是否有未确认域："
     "冲突时用 needs_consultation，有缺项时用 incomplete，两者的 response_level 与 draft 均为 null；"
-    "否则用 ready 并按规则给出演练级别，draft 只含 text 与 sources。"
+    "否则用 ready 并按规则给出演练级别。"
+    "只返回含 status、summary、rule_id、response_level、draft 的 JSON 对象，draft 只含 text 与 sources："
+    "text 必须逐字照录 payload 中已按固定模板渲染的 draft_text（受影响区段按原顺序用顿号连接），"
+    'sources 必须为 ["operations"]，不得修改任何字符，不得携带版本号。'
     "summary 用 1 至 300 字说明命中条件或待处理原因。"
-    "不得分配版本号，不得写故障原因、恢复时间或疏散指令，不得控车、下达指令或对外广播。"
+    "不得写故障原因、恢复时间或疏散指令，不得控车、下达指令或对外广播。"
 )
 
 
@@ -168,6 +171,7 @@ async def run(task, *, tools, model) -> dict:
         "snapshot_at": when,
         "domains": deepcopy(data),
         "checks": deepcopy(derived),
+        "draft_text": _render(derived["draft_fields"]),
     }
     try:
         candidate = await model.generate(system=_SYSTEM, payload=payload)
