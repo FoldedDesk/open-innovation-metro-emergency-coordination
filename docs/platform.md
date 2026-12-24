@@ -78,8 +78,10 @@ Agent 负责判断证据是否充分、选择工具和说明结论依据。Skill
 ## 模型、演示页面与审计
 
 - **离线回放**　`AGENT_MODE=replay` 为默认值。模型适配器在本地根据模拟事实生成候选结论。调度器按固定域名加载 Agent 和工具包。行车域必须使用实际模块。其余三个域若缺少配对的 Agent 或工具包，可在回放时用本地替身完成联调。已加载模块运行失败时执行降级。页面标出“离线回放”。
-- **模型模式**　`AGENT_MODE=model`。后端适配器读取 `LLM_BASE_URL`、`LLM_MODEL`、`LLM_API_KEY`，按所选服务的配置发起请求。演练数据仅传授权片段。模型结果必须解析成规定对象并通过事实校验。配置缺失时明确报错，调用失败按层降级，禁止悄悄切换回放。密钥不得进入前端、样例、日志或 Git。
+- **模型模式**　`AGENT_MODE=model`。后端按[服务配置](model.md#配置)读取 `LLM_BASE_URL`、`LLM_MODEL` 和对应密钥。DeepSeek 官方地址优先读取 `DEEPSEEK_API_KEY`，其他服务使用 `LLM_API_KEY`。演练数据仅传授权片段。模型结果必须解析成规定对象并通过事实校验。配置缺失时明确报错，调用失败按层降级，禁止悄悄切换回放。密钥不得进入前端、样例、日志或 Git。
 - **演示页面**　显示当前模式、事件编号、态势时点、三域结论和依据、响应级别及命中规则。只显示一块当前草稿区域，标明“演练草稿，待授权岗位审核”。状态变化时按最新运行更新区域，草稿为 `null` 时清除旧文案并显示原因。
 - **审计**　每次派发、域结论、汇总和版本更新均记一条记录。公共字段为 `event_id`、`snapshot_at`、`run_id`、`recorded_at`、`layer`、`agent`、`mode`。内容包括脱敏的 `input`、`output`、简短的 `decision`、`rule_ids`、`error_code`。汇总层另记 `response_level`、`draft_version`，没有取值时记 `null`。按 `run_id` 可还原本次输入、决定与结果，不记录模型内部思维过程。
 
 复核时查看 `domain` 和 `situation` 记录的 `implementation`。实际模块标为 `agent`，本地替身标为 `replay_stand_in`，模块不可用等未执行的情况标为 `unavailable`。结合 `error_code`、`model_calls` 和 `skip_reason` 判断执行结果。汇总阶段只产生草稿候选，最终版本以事务提交的 `version` 记录为准。
+
+同一运行的不同尝试由 `attempt_id` 区分。`committed=false` 表示该轮尚未提交或保存失败。旧库无法确定的尝试编号或提交状态为 `null`。只从 `current` 获取当前有效快照。

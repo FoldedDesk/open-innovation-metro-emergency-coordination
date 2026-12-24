@@ -15,6 +15,16 @@
 
 模型供应商和具体型号由演示环境决定。`model` 模式中缺少任何域的 Agent 或工具包都会按该层规则降级，审计记录 `MODULE_UNAVAILABLE`。遇到明确缺失、越权或已命中阻断条件时，Agent 可以直接按规则处理，审计中注明跳过模型调用的原因。
 
+## 启用 DeepSeek
+
+[环境变量模板](../.env.example)已预填 [DeepSeek 官方接口和模型名](https://api-docs.deepseek.com/zh-cn/)，分别为 `LLM_BASE_URL=https://api.deepseek.com` 和 `LLM_MODEL=deepseek-flash`。保留 `AGENT_MODE=replay` 即可离线演练，即使已填密钥也不会调用付费接口。
+
+1. 仓库根目录没有 `.env` 时执行 `cp -n .env.example .env`。已有文件时保留原文件，核对上述两项配置。
+2. 在[DeepSeek 开放平台](https://platform.deepseek.com/api_keys)创建密钥。使用 zsh 时，在仅自己可读写的 `~/.zprofile` 中添加 `export DEEPSEEK_API_KEY='替换为自己的密钥'`，再打开新的登录终端。充值后将项目 `.env` 中的 `AGENT_MODE` 改为 `model`。不要把密钥发到聊天或提交到仓库。
+3. 按[本地启动](../README.md#本地启动)同步依赖并重启后端。前端选择“后端联调”，用新事件提交“三域确认”。进入“审计轨迹”，展开“行车 · 专业结论”和“态势与口径 · 综合研判”，核对两条 `model_calls` 中的 `model` 为 `deepseek-flash`、`status` 为 `ok`。客运和设备使用本域规则，遇到区间冲突时上层也会跳过模型。
+
+为适应每个 Agent 的 15 秒时限，适配器仅对 `api.deepseek.com` 关闭[思考模式](https://api-docs.deepseek.com/zh-cn/guides/thinking_mode/)。调用失败时不会自动重试。可在审计的 `model_calls` 中查看 `http_status`，根据 [DeepSeek 错误码](https://api-docs.deepseek.com/zh-cn/quick_start/error_codes/)排查，`401` 请检查密钥，`402` 请检查余额。要恢复离线演练，将模式改回 `replay` 并重启后端。
+
 ## 配置
 
 根目录的[环境变量模板](../.env.example)不含凭据。在本地 `.env` 填写配置，或给后端进程设置环境变量。环境变量优先于 `.env`。修改后重启服务，使用新的事件和运行编号，避免读到其他模式下保存的历史响应。
@@ -24,9 +34,10 @@
 | `AGENT_MODE` | 仅允许 `replay` 和 `model`。未设置时用 `replay` |
 | `LLM_BASE_URL` | 模型 API 基础地址，包含服务商所需版本前缀。使用 HTTPS 或本机 HTTP，不得含凭据、查询参数或片段。适配器统一追加 `/chat/completions` |
 | `LLM_MODEL` | 该服务实际可用的模型标识 |
-| `LLM_API_KEY` | 仅由后端读取，禁止写进提示词、前端环境变量、Git、日志、截图或审计原文 |
+| `DEEPSEEK_API_KEY` | 仅当基础地址为 `https://api.deepseek.com` 或其 `/v1` 路径时优先使用 |
+| `LLM_API_KEY` | 通用密钥，适用于其他服务或未设置 DeepSeek 专属密钥时 |
 
-`model` 模式启动时校验后三项。所选服务应支持 Chat Completions 的 `response_format={"type":"json_object"}`。缺少配置时只指出缺少的变量名，不输出变量值，也不切换为回放。
+`model` 模式启动时校验地址、模型名和对应的密钥。密钥仅供后端使用，禁止写进提示词、前端配置、Git、日志、截图或审计原文。所选服务应支持 Chat Completions 的 `response_format={"type":"json_object"}`。缺少配置时只指出缺少的变量名，不输出变量值，也不切换为回放。
 
 ## 一次调用的边界
 
