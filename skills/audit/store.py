@@ -26,6 +26,9 @@ class StorageError(Exception):
 _LEASE_SECONDS = 120
 _ZONE = timezone(timedelta(hours=8))
 _KEYS = ("event_id", "run_id", "snapshot_at")
+_RELEASE = (
+    "UPDATE runs SET owner=NULL, expires_at=NULL WHERE run_id=? AND owner=? AND request_hash=?"
+)
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
     run_id TEXT PRIMARY KEY,
@@ -36,6 +39,7 @@ CREATE TABLE IF NOT EXISTS runs (
     expires_at REAL,
     result TEXT,
     draft_version INTEGER,
+    attempt_id INTEGER NOT NULL DEFAULT 0,
     UNIQUE (event_id, draft_version)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_run ON runs(event_id)
@@ -89,6 +93,7 @@ class AuditStore:
     def __init__(self, path: str | Path):
         self._lock = RLock()
         self._owner = uuid4().hex
+        self._pending_aborts: set[tuple[str, str, str]] = set()
         self._closed = False
         try:
             if str(path) != ":memory:":
@@ -99,6 +104,15 @@ class AuditStore:
             self._db.row_factory = sqlite3.Row
             self._db.execute("PRAGMA foreign_keys = ON")
             self._db.executescript(_SCHEMA)
+            # Serialize the one-time upgrade across processes. Existing audit
+            # entries lack attempt IDs and must not be grouped into a retry.
+            with self._db:
+                self._db.execute("BEGIN IMMEDIATE")
+                columns = {row["name"] for row in self._db.execute("PRAGMA table_info(runs)")}
+                if "attempt_id" not in columns:
+                    self._db.execute(
+                        "ALTER TABLE runs ADD COLUMN attempt_id INTEGER NOT NULL DEFAULT 0"
+                    )
         except (sqlite3.Error, OSError) as exc:
             if hasattr(self, "_db"):
                 self._db.close()
@@ -112,7 +126,12 @@ class AuditStore:
                 with self._db:
                     if write:
                         self._db.execute("BEGIN IMMEDIATE")
+                        if self._pending_aborts:
+                            self._db.executemany(_RELEASE, self._pending_aborts)
                     yield self._db
+                if write:
+                    # A failed transaction also rolls back the deferred releases.
+                    self._pending_aborts.clear()
             except (sqlite3.Error, KeyError, ValueError, TypeError, OverflowError) as exc:
                 raise StorageError("审计记录读取或写入失败") from exc
 
@@ -168,9 +187,9 @@ class AuditStore:
                 raise ConflictError("该事件仍在处理中")
 
             db.execute(
-                "INSERT INTO runs(run_id,event_id,snapshot_at,request_hash,owner,expires_at) "
-                "VALUES(?,?,?,?,?,?) ON CONFLICT(run_id) DO UPDATE SET "
-                "owner=excluded.owner, expires_at=excluded.expires_at",
+                "INSERT INTO runs(run_id,event_id,snapshot_at,request_hash,owner,expires_at,attempt_id) "
+                "VALUES(?,?,?,?,?,?,1) ON CONFLICT(run_id) DO UPDATE SET "
+                "owner=excluded.owner, expires_at=excluded.expires_at, attempt_id=runs.attempt_id+1",
                 (
                     run,
                     event,
@@ -184,12 +203,16 @@ class AuditStore:
 
     def abort(self, request: dict) -> None:
         """Release our own reservation while retaining any records for diagnosis."""
-        with self._connection(write=True) as db:
-            db.execute(
-                "UPDATE runs SET owner=NULL, expires_at=NULL "
-                "WHERE run_id=? AND owner=? AND request_hash=?",
-                (request["run_id"], self._owner, _fingerprint(request)),
-            )
+        with self._lock:
+            release = (request["run_id"], self._owner, _fingerprint(request))
+            try:
+                with self._connection(write=True) as db:
+                    db.execute(_RELEASE, release)
+            except StorageError:
+                # Only an explicit abort proves that the worker has stopped.
+                # An expired lease alone cannot safely free another local task.
+                self._pending_aborts.add(release)
+                raise
 
     def _active(self, db, data):
         row = db.execute(
@@ -201,7 +224,7 @@ class AuditStore:
         return row
 
     @staticmethod
-    def _insert(db, record):
+    def _insert(db, record, attempt_id):
         trace = {
             "input": None,
             "output": None,
@@ -210,6 +233,7 @@ class AuditStore:
             "response_level": None,
             "draft_version": None,
             **record,
+            "attempt_id": attempt_id,
             "recorded_at": datetime.now(_ZONE).isoformat(timespec="milliseconds"),
         }
         db.execute(
@@ -220,10 +244,10 @@ class AuditStore:
     def append(self, record: dict) -> None:
         """Persist a sanitized dispatch, domain or aggregate decision."""
         with self._connection(write=True) as db:
-            self._active(db, record)
+            row = self._active(db, record)
             if not all(record.get(k) for k in ("layer", "agent", "mode", "decision")):
                 raise StorageError("审计记录缺少层级、执行者、模式或决定")
-            self._insert(db, record)
+            self._insert(db, record, row["attempt_id"])
 
     def finish(self, request: dict, response: dict) -> dict:
         """Assign the next version and commit the snapshot and final audit together."""
@@ -269,6 +293,7 @@ class AuditStore:
                     "response_level": situation["response_level"],
                     "draft_version": version,
                 },
+                row["attempt_id"],
             )
             return result
 
@@ -283,11 +308,21 @@ class AuditStore:
             return json.loads(row[0]) if row else None
 
     def audit(self, run_id: str) -> list[dict]:
+        """Annotate without rewriting audit history or exposing a pending draft as committed."""
         with self._connection() as db:
-            return [
-                json.loads(row[0])
-                for row in db.execute(
-                    "SELECT content FROM audit_records WHERE run_id=? ORDER BY seq",
-                    (run_id,),
-                )
-            ]
+            rows = db.execute(
+                "SELECT content, CASE WHEN result IS NOT NULL THEN attempt_id END AS committed_id "
+                "FROM audit_records JOIN runs USING(run_id) WHERE run_id=? ORDER BY seq",
+                (run_id,),
+            )
+            records = []
+            for row in rows:
+                record = json.loads(row["content"])
+                attempt = record.setdefault("attempt_id", None)
+                if attempt is None:
+                    # Only legacy version records prove a successful commit.
+                    record["committed"] = True if record["layer"] == "version" else None
+                else:
+                    record["committed"] = attempt == row["committed_id"]
+                records.append(record)
+            return records

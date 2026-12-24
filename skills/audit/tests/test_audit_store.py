@@ -219,6 +219,110 @@ def test_audit_failure_rolls_back_result_and_version(tmp_path):
         store.close()
 
 
+@pytest.mark.parametrize("delay", [1, 121, 86400])
+def test_retry_after_commit_and_abort_both_fail(store, monkeypatch, delay):
+    request, response = load("normal.request.json"), load("normal.response.json")
+    monkeypatch.setattr("skills.audit.store.time.time", lambda: 1000)
+    store.begin(request)
+    store.append(trace(request))
+    store._db.execute("PRAGMA query_only=ON")
+    try:
+        with pytest.raises(StorageError):
+            store.finish(request, response)
+        with pytest.raises(StorageError):
+            store.abort(request)
+        assert store.current(request["event_id"]) is None
+        assert store.audit(request["run_id"])[0]["committed"] is False
+    finally:
+        store._db.execute("PRAGMA query_only=OFF")
+
+    monkeypatch.setattr("skills.audit.store.time.time", lambda: 1000 + delay)
+    # A conflicting request rolls back its transaction, including any cleanup.
+    with pytest.raises(ConflictError):
+        store.begin({**request, "event_id": "OTHER"})
+    assert store.begin(request) is None
+    store.append(trace(request))
+    with pytest.raises(ConflictError):
+        store.begin(request)
+    assert store.finish(request, response) == response
+    assert store.begin(request) == response
+    assert [(r["attempt_id"], r["committed"]) for r in store.audit(request["run_id"])] == [
+        (1, False),
+        (2, True),
+        (2, True),
+    ]
+
+
+def test_delayed_abort_does_not_release_another_workers_retry(tmp_path, monkeypatch):
+    path = tmp_path / "handoff.db"
+    old, new = AuditStore(path), AuditStore(path)
+    request, response = load("normal.request.json"), load("normal.response.json")
+    try:
+        monkeypatch.setattr("skills.audit.store.time.time", lambda: 1000)
+        old.begin(request)
+        old.append(trace(request))
+        old._db.execute("PRAGMA query_only=ON")
+        with pytest.raises(StorageError):
+            old.abort(request)
+        old._db.execute("PRAGMA query_only=OFF")
+        monkeypatch.setattr("skills.audit.store.time.time", lambda: 1200)
+        assert new.begin(request) is None
+        with pytest.raises(ConflictError):
+            old.finish(request, response)
+        old.abort(request)
+        assert new.finish(request, response) == response
+        assert [r["committed"] for r in old.audit(request["run_id"])] == [False, True]
+    finally:
+        old.close()
+        new.close()
+
+
+def test_legacy_database_preserves_history_and_distinguishes_new_attempts(tmp_path):
+    path = tmp_path / "legacy.db"
+    request, response = load("normal.request.json"), load("normal.response.json")
+    db = AuditStore(path)
+    db.begin(request)
+    db.append(trace(request))
+    db.finish(request, response)
+    db.close()
+    # Recreate the original schema and unnumbered JSON rows.
+    conn = sqlite3.connect(path, isolation_level=None)
+    try:
+        conn.execute("ALTER TABLE runs DROP COLUMN attempt_id")
+        for seq, content in conn.execute("SELECT seq, content FROM audit_records").fetchall():
+            record = json.loads(content)
+            del record["attempt_id"]
+            conn.execute(
+                "UPDATE audit_records SET content=? WHERE seq=?", (json.dumps(record), seq)
+            )
+    finally:
+        conn.close()
+    db = AuditStore(path)
+    try:
+        assert db.begin(request) == response
+        assert db.current(request["event_id"]) == response
+        domain, version = db.audit(request["run_id"])
+        assert domain["attempt_id"] is None and domain["committed"] is None
+        assert version["attempt_id"] is None and version["committed"] is True
+        next_run = {"run_id": "RUN-002", "snapshot_at": "2026-01-15T09:31:00+08:00"}
+        retry = {**request, **next_run}
+        db.begin(retry)
+        db.append(trace(retry))
+        db.abort(retry)
+        db.begin(retry)
+        result = db.finish(retry, {**response, **next_run})
+        assert result["situation"]["draft"]["version"] == 2
+    finally:
+        db.close()
+    db = AuditStore(path)
+    try:
+        failed, succeeded = db.audit(retry["run_id"])
+        assert failed["attempt_id"] == 1 and failed["committed"] is False
+        assert succeeded["attempt_id"] == 2 and succeeded["committed"] is True
+    finally:
+        db.close()
+
+
 def test_reject_inconsistent_draft(store):
     request = load("incomplete.request.json")
     response = load("incomplete.response.json")
