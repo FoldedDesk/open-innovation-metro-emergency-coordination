@@ -3,7 +3,8 @@ import { computed, ref, useTemplateRef } from 'vue'
 import Overview from './components/Overview.vue'
 import Icon from './components/Icon.vue'
 import AuditTrail from './components/AuditTrail.vue'
-import { prepare, samples } from './samples'
+import ReplayOptions from './components/ReplayOptions.vue'
+import { basics, prepare, samples } from './samples'
 import { useWorkspace, validId } from './workspace'
 import './style.css'
 
@@ -86,10 +87,16 @@ function query() {
   <main class="wrap">
     <div class="title line">
       <h1>区间停车 <span>演练</span></h1>
-      <div v-if="!backend" class="segment scenarios" aria-label="演练场景">
-        <button v-for="(preset, i) in samples" :key="i" :aria-pressed="i === selected" @click="selected = i">
-          {{ preset.label }}
-        </button>
+      <div v-if="!backend" class="actions" aria-label="演练场景">
+        <div class="segment scenarios">
+          <button v-for="(preset, i) in basics" :key="i" :aria-pressed="i === selected" @click="selected = i">
+            {{ preset.label }}
+          </button>
+        </div>
+        <select v-model="selected" class="more" aria-label="更多场景" :class="{ active: selected >= basics.length }">
+          <option v-if="selected < basics.length" disabled :value="selected">更多场景 · {{ samples.length - basics.length }} 组</option>
+          <ReplayOptions/>
+        </select>
       </div>
       <form v-else class="actions" @submit.prevent="query">
         <input v-model="eventInput" placeholder="输入事件编号" aria-label="查询事件编号" maxlength="64" required
@@ -140,7 +147,10 @@ function query() {
       <form v-if="drawer === '提交研判'" @submit.prevent="submit">
         <div class="actions">
           <select v-model="selected" aria-label="请求样例" @change="selectPreset">
-            <option v-for="(preset, i) in samples" :key="i" :value="i">{{ preset.label }}</option>
+            <optgroup label="基础样例">
+              <option v-for="(preset, i) in basics" :key="i" :value="i">{{ preset.label }}</option>
+            </optgroup>
+            <ReplayOptions/>
           </select>
           <label v-if="result"><input type="checkbox" v-model="same" @change="selectPreset"/>沿用当前事件</label>
           <button type="button" class="text-link" @click="selectPreset"><Icon name="reload"/>重新生成</button>

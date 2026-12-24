@@ -83,6 +83,9 @@ button.text-link:hover { text-decoration: underline; background: transparent }
 }
 .scenarios { background: white; border: 1px solid var(--border) }
 .scenarios button { padding-inline: 19px }
+.more { height: 44px; max-width: 100%; border-color: var(--border); font-weight: 550 }
+.more.active { color: var(--teal); border-color: var(--teal) }
+.drawer select { max-width: 100% }
 .title { margin-block: clamp(20px, 2vw, 32px) 13px; flex-wrap: wrap }
 .metadata { gap: 8px 26px; margin-bottom: 20px; color: var(--muted); font-size: 13px }
 .metadata code { margin-left: 5px; color: #253f50; font-weight: 550 }
@@ -273,6 +276,7 @@ summary code { margin-right: 8px; color: var(--teal) }
   .domain header { row-gap: 3px }
 }
 @media (max-width: 580px) {
+  .more { width: 100% }
   .segment { width: 100% }
   .segment button { flex: 1 }
   .topbar .wrap { justify-content: center }
