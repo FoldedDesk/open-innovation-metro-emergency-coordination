@@ -60,6 +60,8 @@ PY
 
 输出摘要由 Agent 依照复核后的事实或待处理原因生成，避免模型自由文本夹带未经确认的原因或恢复时间。此模块不发布对外口径、不操作车辆、不发送广播。
 
+调用成功后仍需检查行车域的审计记录。复核拒收时，`error_type` 的 `InvalidOperationsFields`、`InvalidOperationsSummary`、`InvalidOperationsEvidence`、`InvalidOperationsStatus`、`InvalidOperationsFacts` 分别表示字段集合、摘要、证据、状态或事实不符合约定。这些异常均继承 `ValueError`，不携带模型原文。保留原始证据，排查后用新的运行编号重新研判。
+
 ## 测试
 
 在已安装 pytest 的环境，从仓库根目录运行 `python3 -m pytest -q agents/operations/tests/`，或在项目依赖就绪后执行 `uv run pytest -q agents/operations/tests/`。单元测试使用注入的工具和模型替身，覆盖权限、状态、证据校验、顺序、异常与取消。实际模型接入按[联调验收](../../docs/testing.md)另行验证。
