@@ -41,6 +41,7 @@ try:
     assert result["situation"]["draft"]["version"] == 1
     records = db.audit(request["run_id"])
     assert [r["layer"] for r in records] == ["domain", "version"]
+    assert all(r["attempt_id"] == 1 and r["committed"] for r in records)
     print(records[-1]["decision"], records[-1]["draft_version"])
 finally:
     db.close()
@@ -57,6 +58,22 @@ PY
 2. **分层留痕**　派发、各域结论与汇总各调用一次 `append(record)`。必填字段为示例中的三个公共标识及 `mode`、`agent`、`layer`、`decision`。按层补齐 `input`、`output`、`rule_ids`、`error_code`、`response_level`、`draft_version`。无值时规则数组默认为空，其他字段默认为 `null`。日志器生成 `recorded_at`，成功返回 `None`。
 3. **提交快照**　`finish(request, response)` 返回可供接口使用的完整结果。事务内覆盖草稿临时版本、保存结果并追加 `version` 记录，任一步失败全部回滚。每个事件从 1 开始编号，只有 `ready` 产生新版本。待会商或信息缺失时当前草稿清空。再次恢复时延续历史编号。
 4. **处理异常**　只有成功预留的调用方应在本次运行失败时执行 `abort(request)`。已写入的分层记录仍可查询。原请求可在时点有效时重试。服务停止时调用 `close()` 释放该实例的预留和连接。
+
+若数据库暂时不可写，导致 `finish` 和 `abort` 先后失败，该实例会记住已结束的预留。在数据库恢复后原样重试即可，下一次写事务会先按运行编号、实例和请求指纹补做释放。事务回滚时保留待处理项。仅超时但尚未结束的本机任务仍不能被同一实例的同编号重试抢占。
+
+## 如何区分重试与已提交结果
+
+按 `run_id` 查询审计时，用 `attempt_id` 区分同一请求的各次尝试。每次成功预留从 1 开始递增，返回已有结果或拒绝请求不会增加次数。查询时，日志器根据已保存的结果标记每条记录的 `committed`，无需改写历史记录。
+
+| 审计标志 | 含义 |
+| --- | --- |
+| `committed=true` | 本次尝试已提交。草稿版本以本次尝试的 `version` 记录为准 |
+| `committed=false` | 本次尝试仍在处理或已失败。候选草稿仅供排查，不得作为当前草稿 |
+| `attempt_id=null` | 升级前的记录无法准确还原尝试编号。旧 `version` 记录标为已提交，其他旧记录的 `committed` 为 `null` |
+
+首次打开旧数据库会自动为 `runs` 增加计数字段，不重写已有结果或审计原文。旧运行如需重新预留，升级后的首次尝试从 1 开始。查看某事件的当前草稿始终使用 `current(event_id)`。
+
+## 查询与异常
 
 | 查询或异常 | 服务端处理 |
 | --- | --- |
