@@ -59,7 +59,7 @@ uv sync --locked
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-集成运行会调用行车 Agent 和行车工具包。客运、设备、态势与口径模块尚未接齐时，离线回放可用标明身份的本地替身走通流程。切换到 [`model` 模式](docs/model.md)后，缺失的模块按层降级。验证各成员的实现和真实模型调用需分别查看[测试与审计记录](docs/testing.md)。
+**启用 [DeepSeek](docs/model.md#启用-deepseek)**　[配置模板](.env.example)已预填 `deepseek-flash`。在后端运行环境中设置 `DEEPSEEK_API_KEY`，把 `AGENT_MODE` 改为 `model` 并重启后端。用新事件提交研判后，可在[审计轨迹](docs/testing.md)核对实际调用。
 
 **终端二 · 启动前端**　建议 Node.js 24.12.0 或更高的 24.x 版本。只看本地样例可单独运行这一步。
 
