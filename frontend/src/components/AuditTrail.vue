@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { api } from '../api'
-import { errorMessage, validId } from '../workspace'
+import { errorMessage, useAuditSelection, validId } from '../workspace'
 import type { AuditRecord } from '../types/contract'
 
-const props = defineProps<{ initial: string }>()
+const props = defineProps<{ initial: string; pending: boolean }>()
 const agents: Record<string, string> = {
   operations: '行车',
   passenger: '客运',
@@ -19,8 +19,7 @@ const layers: Record<string, string> = {
   version: '版本登记',
 }
 const source = { agent: '实际模块', replay_stand_in: '回放替身', unavailable: '模块未执行' }
-const input = ref(props.initial)
-const run = ref({ key: props.initial })
+const { input, run, manual, edit } = useAuditSelection(() => props.initial)
 const busy = ref(false)
 const records = ref<AuditRecord[]>([])
 const error = ref('')
@@ -50,10 +49,11 @@ watch(run, async ({ key }, _, cleanup) => {
 
 <template>
   <form class="actions" @submit.prevent="run = { key: input.trim() }">
-    <input aria-label="运行编号" v-model="input" required maxlength="64" placeholder="输入运行编号" @input="run = { key: '' }"/>
+    <input aria-label="运行编号" v-model="input" required maxlength="64" placeholder="输入运行编号" @input="edit"/>
     <button class="primary">查询</button>
   </form>
-  <p v-if="busy">加载审计记录中…</p>
+  <p v-if="pending && !manual">正在等待研判完成，随后自动加载审计记录。</p>
+  <p v-else-if="busy">加载审计记录中…</p>
   <p v-else-if="error" role="alert">{{ error }}</p>
   <p v-else-if="!records.length">暂无审计记录</p>
   <details v-for="(item, i) in records" :key="i">
@@ -61,6 +61,9 @@ watch(run, async ({ key }, _, cleanup) => {
       <code>{{ String(i + 1).padStart(2, '0') }}</code>
       <b>{{ agents[item.agent] ?? item.agent }} · {{ layers[item.layer] ?? item.layer }}</b>
       <small v-if="item.implementation"> · {{ source[item.implementation] }}</small>
+      <small v-if="item.attempt_id && (item.attempt_id > 1 || item.committed === false)">
+        · 第 {{ item.attempt_id }} 次{{ item.committed === false ? '（未提交）' : '（已提交）' }}
+      </small>
       <small v-if="item.error_code" class="status warn">{{ item.error_code }}</small>
       <span>{{ item.recorded_at }}</span>
     </summary>
