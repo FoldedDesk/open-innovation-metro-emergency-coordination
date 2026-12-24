@@ -52,6 +52,8 @@ export interface Result extends Snapshot {
 }
 
 export interface AuditRecord {
+  attempt_id?: number | null
+  committed?: boolean | null
   event_id: string
   run_id: string
   snapshot_at: string

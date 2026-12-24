@@ -10,7 +10,7 @@ import './style.css'
 const backend = ref(false)
 const selected = ref(0)
 const sample = computed(() => samples[selected.value]!)
-const { result, busy, error, notice, lastBody, load, clear, retry } = useWorkspace()
+const { result, busy, error, notice, lastBody, needsEdit, load, clear, stop, retry } = useWorkspace()
 const visible = computed(() => backend.value ? result.value : sample.value.result)
 const mode = computed(() => !backend.value ? '本地样例' :
   result.value?.mode === 'model' ? '模型研判' : result.value?.mode === 'replay' ? '离线回放' : '后端联调')
@@ -33,7 +33,12 @@ function selectPreset() {
 
 function beginSubmit() {
   same.value = !!result.value
-  selectPreset()
+  if (needsEdit.value) {
+    body.value = lastBody.value
+    invalid.value = error.value
+  } else {
+    selectPreset()
+  }
   open('提交研判')
 }
 
@@ -89,15 +94,16 @@ function query() {
       <form v-else class="actions" @submit.prevent="query">
         <input v-model="eventInput" placeholder="输入事件编号" aria-label="查询事件编号" maxlength="64" required
                @input="clear()"/>
-        <button class="secondary"><Icon name="search"/>查询</button>
-        <button type="button" class="primary" @click="beginSubmit"><Icon name="edit"/>提交研判</button>
+        <button class="secondary" :disabled="busy"><Icon name="search"/>查询</button>
+        <button type="button" class="primary" :disabled="busy" @click="beginSubmit"><Icon name="edit"/>提交研判</button>
         <button type="button" class="secondary" @click="open('审计轨迹')"><Icon name="history"/>审计轨迹</button>
       </form>
     </div>
 
     <div v-if="backend && (notice || error)" class="alert" role="alert">
       <Icon name="info"/>{{ error || notice }}
-      <button v-if="lastBody" class="text-link" @click="retry"><Icon name="reload"/>原样重试</button>
+      <button v-if="needsEdit" class="text-link" @click="beginSubmit"><Icon name="edit"/>修改后提交</button>
+      <button v-else-if="lastBody && !busy && !result" class="text-link" @click="retry"><Icon name="reload"/>原样重试</button>
     </div>
     <template v-if="visible">
       <div class="metadata">
@@ -112,10 +118,11 @@ function query() {
     <section v-else class="panel empty" role="status">
       <Icon :name="busy ? 'reload' : 'api'"/>
       <h2>{{ busy ? '正在核对研判结果…' : error ? '未获取当前快照' : '连接研判服务' }}</h2>
-      <p v-if="busy">本次研判可能需要约 30 秒。当前草稿已隐藏。</p>
+      <p v-if="busy">正在等待最新快照。当前草稿已隐藏。</p>
+      <p v-else-if="needsEdit">已保留原始请求。请修改标出的字段后重新提交。</p>
       <p v-else>可提交一份模拟快照，或用已有事件编号查询后端最新结果。</p>
-      <button v-if="!busy" class="primary" @click="beginSubmit"><Icon name="edit"/>准备模拟快照</button>
-      <button v-else class="secondary" @click="clear">停止等待</button>
+      <button v-if="busy" class="secondary" @click="stop">停止等待</button>
+      <button v-else-if="!needsEdit" class="primary" @click="beginSubmit"><Icon name="edit"/>准备模拟快照</button>
     </section>
     <footer class="page-footer line">
       <span><Icon name="shield"/>仅供演练 · 行车指令与广播由授权岗位执行</span>
@@ -129,7 +136,7 @@ function query() {
       <button class="close" aria-label="关闭" @click="modal?.close()"><Icon name="close"/></button>
     </header>
     <div class="drawer">
-      <AuditTrail v-if="drawer === '审计轨迹'" :initial="result?.run_id || ''"/>
+      <AuditTrail v-if="drawer === '审计轨迹'" :initial="result?.run_id || ''" :pending="busy"/>
       <form v-if="drawer === '提交研判'" @submit.prevent="submit">
         <div class="actions">
           <select v-model="selected" aria-label="请求样例" @change="selectPreset">

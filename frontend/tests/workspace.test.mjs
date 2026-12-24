@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { api } from '../src/api/index.ts'
+import { nextTick, ref } from 'vue'
+import { api, ServiceError } from '../src/api/index.ts'
 import { prepare, samples } from '../src/samples.ts'
-import { useWorkspace } from '../src/workspace.ts'
+import { useAuditSelection, useWorkspace } from '../src/workspace.ts'
 import sequence from '../../docs/examples/sequence.json' with { type: 'json' }
 
 const [normal, incomplete, conflict] = samples
@@ -73,6 +74,102 @@ test('前一事件的迟到响应不能替换新事件的待补充状态', async
   await previous
   assert.deepEqual(ui.result.value, incomplete.result)
   assert.equal(ui.result.value.situation.draft, null)
+})
+
+test('处理中 409 只轮询 GET，首次 404 和旧稿都隐藏，直到目标运行或更晚的快照', async () => {
+  const target = { ...conflict.input, event_id: event, snapshot_at: '2026-01-15T09:31:00+08:00' }
+  for (const [message, saved] of [
+    ['该运行仍在处理中', { ...conflict.result, event_id: event, snapshot_at: target.snapshot_at }],
+    ['该事件仍在处理中', { ...incomplete.result, event_id: event, snapshot_at: '2026-01-15T09:32:00+08:00' }],
+  ]) {
+    let submits = 0
+    let reads = 0
+    const ui = useWorkspace({
+      async submit() { submits++; throw new ServiceError(409, message) },
+      async current() {
+        reads++
+        if (reads === 1) throw new ServiceError(404, '尚未完成')
+        if (reads === 2) return normal.result
+        if (reads === 3) return { ...normal.result, snapshot_at: target.snapshot_at }
+        return saved
+      },
+    }, async () => {
+      assert.equal(ui.result.value, undefined)
+      assert.equal(ui.busy.value, true)
+    })
+    await ui.load(event, JSON.stringify(target))
+    assert.equal(submits, 1)
+    assert.equal(reads, 4)
+    assert.equal(ui.error.value, '')
+    assert.deepEqual(ui.result.value, saved)
+    assert.equal(ui.result.value.situation.draft, null)
+  }
+})
+
+test('处理中 409 查询次数有上限，未确认时不展示旧稿', async () => {
+  let reads = 0
+  const ui = useWorkspace({
+    async submit() { throw new ServiceError(409, '该事件仍在处理中') },
+    async current() { reads++; return normal.result },
+  }, async () => {})
+  await ui.load(event, JSON.stringify({ ...normal.input, run_id: 'RUN-NEW' }))
+  assert.equal(reads, 18)
+  assert.match(ui.error.value, /草稿已隐藏/)
+  assert.equal(ui.result.value, undefined)
+  assert.equal(ui.busy.value, false)
+})
+
+test('停止等待保留运行编号和原文，原样重试后忽略旧响应', async () => {
+  const late = Promise.withResolvers()
+  const requests = []
+  const ui = useWorkspace({
+    submit(text) {
+      requests.push(text)
+      return requests.length === 1 ? late.promise : normal.result
+    },
+    current: async () => normal.result,
+  })
+  const first = ui.load(event, body)
+  ui.stop()
+  assert.equal(ui.busy.value, false)
+  assert.match(ui.notice.value, /RUN-001/)
+  assert.equal(ui.lastBody.value, body)
+  await ui.retry()
+  late.resolve(incomplete.result)
+  await first
+  assert.deepEqual(requests, [body, body])
+  assert.deepEqual(ui.result.value, normal.result)
+})
+
+test('422 保留自定义报文等待修改，禁止直接重试', async () => {
+  const invalid = body.replace('320', '777').replace('medium', 'bad')
+  let submits = 0
+  const ui = useWorkspace({
+    async submit() { submits++; throw new ServiceError(422, 'inputs.passenger.pressure') },
+  })
+  await ui.load(event, invalid)
+  await ui.retry()
+  assert.equal(submits, 1)
+  assert.equal(ui.needsEdit.value, true)
+  assert.equal(ui.lastBody.value, invalid)
+  ui.clear()
+  assert.equal(ui.needsEdit.value, false)
+})
+
+test('审计抽屉跟进研判结果，手工输入后不再覆盖历史查询', async () => {
+  const initial = ref('')
+  const audit = useAuditSelection(() => initial.value)
+  initial.value = 'RUN-001'
+  await nextTick()
+  assert.equal(audit.run.value.key, 'RUN-001')
+  assert.equal(audit.input.value, 'RUN-001')
+  audit.input.value = 'RUN-HISTORY'
+  audit.edit()
+  audit.run.value = { key: audit.input.value }
+  initial.value = 'RUN-002'
+  await nextTick()
+  assert.equal(audit.run.value.key, 'RUN-HISTORY')
+  assert.equal(audit.input.value, 'RUN-HISTORY')
 })
 
 test('请求未能确认时隐藏草稿，重试沿用完整原文', async t => {

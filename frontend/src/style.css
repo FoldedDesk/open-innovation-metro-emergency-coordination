@@ -53,6 +53,7 @@ button {
   border-color: transparent;
 }
 button:hover { background-color: #e5eff2 }
+button:disabled { opacity: .55; cursor: wait }
 button.primary, .scenarios button[aria-pressed=true] { background: var(--teal); color: white }
 button.primary:hover { background: #005e59 }
 button.secondary { background: white; border-color: #cedae1 }

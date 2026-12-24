@@ -49,7 +49,9 @@ const confirmed = computed(() => Object.values(props.result.domains).filter(r =>
       <section class="panel situation">
         <header class="line">
           <h2>综合态势</h2>
-          <span class="status" :class="{ warn: situation.status !== 'ready' }">{{ status[situation.status] }}</span>
+          <span class="status" :class="{ warn: situation.status !== 'ready' }">
+            {{ situation.rule_id === 'R_ERROR' ? '综合研判失败' : status[situation.status] }}
+          </span>
         </header>
         <div class="level">
           <div>
@@ -83,7 +85,9 @@ const confirmed = computed(() => Object.values(props.result.domains).filter(r =>
         <div v-else class="blocked">
           <Icon name="lock"/>
           <h3>暂无有效草稿</h3>
-          <p>{{ situation.status === 'needs_consultation' ? '请先会商确认事件区间。' : '请核实并补充研判所需的信息。' }}</p>
+          <p v-if="situation.rule_id === 'R_ERROR'">三域已确认，综合研判未通过复核。请查看审计轨迹，使用新运行编号重新研判。</p>
+          <p v-else-if="situation.status === 'needs_consultation'">请先会商确认事件区间。</p>
+          <p v-else>请核实并补充研判所需的信息。</p>
         </div>
       </section>
     </div>
