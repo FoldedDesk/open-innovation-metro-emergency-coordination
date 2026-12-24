@@ -157,6 +157,7 @@ def test_chat_requests_are_scoped_and_audited(exercise):
         assert CONFIG["LLM_API_KEY"] not in request.content.decode()
         params = json.loads(request.content)
         assert params["model"] == CONFIG["LLM_MODEL"]
+        assert "thinking" not in params
         assert params["response_format"] == {"type": "json_object"}
         assert [msg["role"] for msg in params["messages"]] == ["system", "user"]
         if domain == "situation":
@@ -226,9 +227,12 @@ def test_bad_provider_result_isolated_to_one_domain(exercise, fault, error_type)
     [trace] = decision["model_calls"]
     if error_type:
         assert trace["status"] == "error" and trace["error_type"] == error_type
+        expected = "TIMEOUT" if error_type == "ReadTimeout" else "MODEL_CALL_FAILED"
+        assert decision["error_code"] == expected
     else:
         # A successful HTTP response still has to pass the Agent's evidence checks.
         assert trace["status"] == "ok"
+        assert decision["error_code"] == "MODEL_OUTPUT_REJECTED"
 
 
 @pytest.mark.parametrize(
