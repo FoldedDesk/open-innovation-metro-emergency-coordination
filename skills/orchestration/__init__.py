@@ -69,7 +69,6 @@ def _fallback(domain, data):
 
 async def _dispatch(identity, domain, data, *, model, store, timeout):
     trace = {**identity, "agent": domain, "mode": model.mode}
-    adapter = TracedModel(model)
     source, error, error_type = "unavailable", None, None
     task = None
     try:
@@ -91,10 +90,12 @@ async def _dispatch(identity, domain, data, *, model, store, timeout):
             "error_code": error,
         }
     )
+    deadline = asyncio.get_running_loop().time() + timeout
+    adapter = TracedModel(model, deadline=deadline)
     if not error:
         phase = "MODULE_UNAVAILABLE"
         try:
-            async with asyncio.timeout(timeout) as budget:
+            async with asyncio.timeout_at(deadline) as budget:
                 run, tools = resolve(domain, model.mode)
                 source = "replay_stand_in" if run is stand_in else "agent"
                 phase = "AGENT_FAILED"

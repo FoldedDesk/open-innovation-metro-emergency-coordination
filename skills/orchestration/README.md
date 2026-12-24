@@ -77,6 +77,8 @@ curl -sS "$base/runs/RUN-001/audit"
 
 按[模型接入说明](../../docs/model.md)配置后端。DeepSeek 官方地址可用环境变量 `DEEPSEEK_API_KEY`，其他服务使用 `LLM_API_KEY`。默认回放不联网。真实模式下，先核对 `model_calls`，再核对域结论的 `error_code`。
 
+DeepSeek 的 HTTP 成功响应体无法解析时记录 `InvalidResponseJSON`，正常结束的消息正文无法解析时记录 `InvalidMessageJSON`。仅这两类错误允许在同一 Agent 的 15 秒预算内补试一次，可能额外计费。设置 `DEEPSEEK_JSON_RETRIES=0` 可关闭。两次请求按顺序记入同一条审计的 `model_calls`，不会增加运行轮次或草稿版本。即使第二次调用成功，候选内容仍须通过域内复核。
+
 | 记录 | 排查方式 |
 | --- | --- |
 | `MODEL_CALL_FAILED` | 查看脱敏的异常类型和可用的 `http_status`。DeepSeek 返回非正常结束或缺少结束标记时，记录 `IncompleteCompletion`，即使内容是合法 JSON 也不采用 |
