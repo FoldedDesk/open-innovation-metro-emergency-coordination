@@ -21,7 +21,7 @@
     },
     "equipment": {
       "status": "pending_investigation",
-      "summary": "告警码缺失，设备情况待排查。",
+      "summary": "DEV-07 的告警码缺失，设备情况待排查。",
       "evidence_ids": [
         "EQ-01"
       ],
@@ -30,7 +30,7 @@
   },
   "situation": {
     "status": "incomplete",
-    "summary": "行车数据缺失、客流样本超时、设备告警不清，暂缓分级和起草。",
+    "summary": "行车、客运和设备待确认，暂缓分级和起草。",
     "rule_id": "R_INCOMPLETE",
     "response_level": null,
     "draft": null
