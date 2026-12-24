@@ -65,6 +65,8 @@ def test_injection_and_exact_scope(task, tools, model):
         "checks": tools.evaluate.return_value,
     }
     assert "SEC-01" not in args["system"]
+    assert '"evidence_ids":[' in args["system"]
+    assert '"facts":{"section_id":' in args["system"]
     result["facts"]["affected_sections"].append("SEC-99")
     assert task.context.data["affected_sections"] == ["SEC-01"]
 
@@ -154,6 +156,24 @@ def test_rejects_model_claims_outside_contract(task, tools, model, changes):
     model.generate.return_value.update(changes)
     with pytest.raises(ValueError):
         assess(task, tools, model)
+
+
+@pytest.mark.parametrize(
+    ("changes", "reason"),
+    [
+        ({"extra": "private"}, "InvalidOperationsFields"),
+        ({"summary": ""}, "InvalidOperationsSummary"),
+        ({"evidence_ids": ["OTHER"]}, "InvalidOperationsEvidence"),
+        ({"status": "pending_collection"}, "InvalidOperationsStatus"),
+        ({"facts": None}, "InvalidOperationsFacts"),
+    ],
+)
+def test_rejection_type_without_model_content(task, tools, model, changes, reason):
+    model.generate.return_value.update(changes)
+    with pytest.raises(ValueError) as error:
+        assess(task, tools, model)
+    assert type(error.value).__name__ == reason
+    assert not str(error.value)
 
 
 def test_mutating_model_cannot_change_source(task, tools, model):

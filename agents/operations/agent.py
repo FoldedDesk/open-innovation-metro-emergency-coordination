@@ -5,12 +5,37 @@ from copy import deepcopy
 _SYSTEM = (
     "你是模拟区间停车事件的行车研判员。只核对 record 与 checks 的证据编号、"
     "停车区间、影响区段及清单是否包含停车区间。不得增加、删除、重排区段。"
-    "只返回含 status、summary、evidence_ids、facts 的 JSON 对象。"
-    "记录完整且相互一致时用 confirmed，facts 仅含原 section_id、affected_sections。"
-    "证据不足时用 pending_collection，facts 为 null。"
-    "evidence_ids 是仅含原 evidence_id 的数组。summary 用 1 至 300 字说明依据。"
+    "只输出一个 JSON 对象，顶层严格限定四个字段，不要包装在 operations 中。"
+    "若 record 与 checks 一致且 contains_stop 为 true，按以下结构确认。"
+    '{"status":"confirmed","summary":"核对依据","evidence_ids":["原证据编号"],'
+    '"facts":{"section_id":"原停车区间","affected_sections":["原影响区段"]}}。'
+    "把示意值换成输入值。evidence_ids 必须等于 [record.evidence_id]。"
+    "facts 只复制 record.section_id 和完整的 record.affected_sections 数组，"
+    "不得在 facts 中输出 evidence_id 或 contains_stop。"
+    "若证据不足，将 status 设为 pending_collection，facts 设为 null，保留原证据数组。"
+    "两种状态下 summary 均用 1 至 300 字说明核对依据。"
     "不得推断原因、恢复时间、客流或设备情况，不得定级、控车或广播。"
 )
+
+
+class InvalidOperationsFields(ValueError):
+    """The candidate has missing or extra fields."""
+
+
+class InvalidOperationsSummary(ValueError):
+    """The explanation is absent or out of bounds."""
+
+
+class InvalidOperationsEvidence(ValueError):
+    """The candidate does not cite the original record."""
+
+
+class InvalidOperationsStatus(ValueError):
+    """The candidate uses an unknown status or confirms facts while pending."""
+
+
+class InvalidOperationsFacts(ValueError):
+    """The section, affected list or list order differs from the input."""
 
 
 def _pending(summary: str, evidence: list[str]) -> dict:
@@ -30,21 +55,25 @@ def _review(candidate: dict, record: dict) -> dict:
         "evidence_ids",
         "facts",
     }:
-        raise ValueError("Invalid operations output fields")
+        raise InvalidOperationsFields
     summary = candidate["summary"]
     if not isinstance(summary, str) or not summary.strip() or len(summary) > 300:
-        raise ValueError("Invalid operations summary")
+        raise InvalidOperationsSummary
     evidence = [record["evidence_id"]]
     if candidate["evidence_ids"] != evidence:
-        raise ValueError("Mismatched operations evidence")
-    if candidate["status"] == "pending_collection" and candidate["facts"] is None:
+        raise InvalidOperationsEvidence
+    if candidate["status"] == "pending_collection":
+        if candidate["facts"] is not None:
+            raise InvalidOperationsStatus
         return _pending("本次研判未能确认影响范围，请补采行车记录。", evidence)
+    if candidate["status"] != "confirmed":
+        raise InvalidOperationsStatus
 
     section = record["section_id"]
     affected = record["affected_sections"].copy()
     facts = {"section_id": section, "affected_sections": affected}
-    if candidate["status"] != "confirmed" or candidate["facts"] != facts:
-        raise ValueError("Unverified operations conclusion")
+    if candidate["facts"] != facts:
+        raise InvalidOperationsFacts
     # Free text may contain unsupported claims even when structured fields match.
     return {
         "status": "confirmed",
