@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { nextTick, ref } from 'vue'
 import { api, ServiceError } from '../src/api/index.ts'
-import { prepare, samples } from '../src/samples.ts'
+import { basics, groups, prepare, samples } from '../src/samples.ts'
 import { useAuditSelection, useWorkspace } from '../src/workspace.ts'
 import sequence from '../../docs/examples/sequence.json' with { type: 'json' }
 
@@ -10,7 +10,20 @@ const [normal, incomplete, conflict] = samples
 const event = normal.input.event_id
 const body = JSON.stringify(normal.input)
 
-test('三份模拟快照各自生成新编号，保留客运数据延迟且不改写样例', () => {
+test('分组选项与基础入口合计覆盖全部样例且无重复', () => {
+  const indices = [...groups.values()].flat()
+  assert.equal(basics.length, 3)
+  assert.equal(indices.length, 30)
+  assert.equal(groups.size, 5)
+  assert.deepEqual(indices.toSorted((a, b) => a - b), samples.slice(basics.length).map((_, i) => basics.length + i))
+  assert.equal(new Set(samples.map(s => s.label)).size, samples.length)
+  for (const sample of samples) {
+    assert.equal(sample.result.event_id, sample.input.event_id)
+    assert.equal(sample.result.run_id, sample.input.run_id)
+  }
+})
+
+test('所有模拟快照各自生成新编号，保留客流观测时差、缺失记录和原始样例', () => {
   const before = structuredClone(samples)
   for (const sample of samples) {
     const current = { ...normal.result, snapshot_at: '2099-05-10T20:30:00+08:00' }
@@ -19,7 +32,8 @@ test('三份模拟快照各自生成新编号，保留客运数据延迟且不�
     assert.notEqual(input.run_id, prepare(sample.input, current).run_id)
     assert.notEqual(prepare(sample.input).event_id, current.event_id)
     assert.equal(input.snapshot_at, '2099-05-10T20:30:01+08:00')
-    const age = data => Date.parse(data.snapshot_at) - Date.parse(data.inputs.passenger.observed_at)
+    const age = data => data.inputs.passenger === null
+      ? null : Date.parse(data.snapshot_at) - Date.parse(data.inputs.passenger.observed_at)
     assert.equal(age(input), age(sample.input))
   }
   assert.deepEqual(samples, before)
