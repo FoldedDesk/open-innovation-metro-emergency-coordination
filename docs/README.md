@@ -36,6 +36,8 @@
 | 行车缺失、客流延迟、告警不清 | [请求](examples/incomplete.request.json) | [响应](examples/incomplete.response.json) | 三个不同的待处理状态，`R_INCOMPLETE`，无级别、无草稿 |
 | 跨域冲突 | [请求](examples/conflict.request.json) | [响应](examples/conflict.response.json) | 三域各自确认，事件区间存在分歧，`R_CONFLICT`，待会商 |
 
+另有 [30 组回放案例](examples/replay.json)，每组包含分组、场景名、请求和离线预期响应。[首页](../README.md#33-组演练数据)列出了五类场景及重点。只把 `input` 发给后端，保留 `result` 供对照。
+
 同一事件的多次快照请看[版本与重试测试](testing.md#同一事件的版本与重试)。[测试清单](examples/sequence.json)包含六个操作步骤，不能作为研判请求直接提交。
 
 ### 在业务代码完成前校验 JSON
