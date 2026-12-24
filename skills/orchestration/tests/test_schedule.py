@@ -2,12 +2,13 @@
 
 import asyncio
 import json
+import time
 from copy import deepcopy
 from pathlib import Path
 
 import pytest
 
-from app.model import ReplayModel
+from app.model import InvalidResponseJSON, ReplayModel
 from app.replay import stand_in
 from skills import orchestration as scheduler
 from skills.audit import AuditStore, ConflictError, StorageError
@@ -127,6 +128,38 @@ def test_domain_failure_preserves_siblings(fault, monkeypatch, store):
     code = {"error": "AGENT_FAILED", "timeout": "TIMEOUT"}.get(fault, "INVALID_OUTPUT")
     assert trace(store, "passenger")["error_code"] == code
     assert "sensitive text" not in json.dumps(store.audit(data["run_id"]))
+
+
+@pytest.mark.parametrize("expired_before_retry", [False, True])
+def test_json_retry_obeys_agent_deadline(monkeypatch, store, expired_before_retry):
+    class SlowRetry:
+        mode = "model"
+        name = "test-only"
+        json_retries = 1
+        attempts = 0
+
+        async def generate(self, *, system, payload):
+            self.attempts += 1
+            if self.attempts == 1:
+                if expired_before_retry:
+                    time.sleep(0.06)  # noqa: ASYNC251 - simulate blocking JSON decoding
+                raise InvalidResponseJSON
+            await asyncio.sleep(1)
+            raise AssertionError("The retry outlived its Agent")
+
+    original = scheduler.plan
+    monkeypatch.setattr(scheduler, "plan", lambda req: {**original(req), "timeout_seconds": 0.05})
+    model = SlowRetry()
+    result = asyncio.run(scheduler.assess(sample(), store=store, model=model))
+    record = trace(store, "operations")
+    assert record["error_code"] == "TIMEOUT"
+    assert len(record["model_calls"]) == model.attempts == (1 if expired_before_retry else 2)
+    first = record["model_calls"][0]
+    assert first["status"] == "error" and first["error_type"] == "InvalidResponseJSON"
+    if not expired_before_retry:
+        assert record["model_calls"][1]["status"] == "cancelled"
+    assert result["situation"]["rule_id"] == "R_INCOMPLETE"
+    assert result["situation"]["draft"] is None
 
 
 def test_invalid_delegation_prevents_execution(monkeypatch, store):
