@@ -112,8 +112,10 @@ read -rs DEEPSEEK_API_KEY && export DEEPSEEK_API_KEY
 $env:DEEPSEEK_API_KEY = Read-Host "DeepSeek API Key" -MaskInput
 ```
 
-4. 在同一终端执行[后端启动命令](#离线回放)。在“后端联调”用**新事件**提交“三域确认”。页面应显示“模型研判”。打开“审计轨迹”，检查行车和态势的 `model_calls` 均显示 `deepseek-flash` 和 `ok`，两层的 `error_code` 均为空。客运与设备按本域规则判断。
-5. 缺少密钥时后端会拒绝启动，调用失败时按层降级。要恢复离线回放，把 `AGENT_MODE` 改回 `replay` 并重启后端。切换模式后请换新运行编号，以免读到历史结果。
+4. 在同一终端执行[后端启动命令](#离线回放)。在“后端联调”用**新事件**提交“三域确认”。页面应显示“模型研判”。打开“审计轨迹”，检查行车和态势各自的 `model_calls` 最后一条记录均显示 `deepseek-flash` 和 `ok`，两层的 `error_code` 均为空。客运与设备按本域规则判断。
+5. 缺少密钥时后端会拒绝启动，调用最终失败时按层降级。要恢复离线回放，把 `AGENT_MODE` 改回 `replay` 并重启后端。切换模式后请换新运行编号，以免读到历史结果。
+
+DeepSeek 官方接口返回的 [JSON 无法解码](docs/model.md#json-解码失败时的重试)时，后端默认在该 Agent 的 15 秒总预算内最多重试一次，可能增加一次付费请求。可在后端设置 `DEEPSEEK_JSON_RETRIES=0` 并重启以关闭重试。
 
 **只在后端使用自己的密钥。** 不要写进前端、`VITE_*`、配置模板、截图、Issue 或 Git。仓库不提供共享密钥。其他兼容服务的配置见[模型接入说明](docs/model.md#配置)。
 
