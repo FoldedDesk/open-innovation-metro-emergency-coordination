@@ -75,6 +75,14 @@ curl -sS "$base/runs/RUN-001/audit"
 
 ## 模块接入与失败排查
 
+按[模型接入说明](../../docs/model.md)配置后端。DeepSeek 官方地址可用环境变量 `DEEPSEEK_API_KEY`，其他服务使用 `LLM_API_KEY`。默认回放不联网。真实模式下，先核对 `model_calls`，再核对域结论的 `error_code`。
+
+| 记录 | 排查方式 |
+| --- | --- |
+| `MODEL_CALL_FAILED` | 查看脱敏的异常类型和可用的 `http_status`。DeepSeek 返回非正常结束或缺少结束标记时，记录 `IncompleteCompletion`，即使内容是合法 JSON 也不采用 |
+| `MODEL_OUTPUT_REJECTED` | 模型返回对象后，Agent 复核未通过。核对证据、分级和固定模板，不采信未经验证的字段 |
+| `TIMEOUT` | 对照调用耗时与每层 15 秒预算。HTTP 超时和调度超时均走降级路径 |
+
 - **模块发现**　按固定域名加载 `agents.<域名>.agent.run` 和 `skills.<域名>.toolkit.evaluate`。每次调用只传本域工具及委托副本。上层委托仅含已复核的三域结论。新增模块后重启服务，使用新运行编号复测。
 - **回放边界**　行车必须装入真实模块。其余三组尚未配齐时，仅 `replay` 可用 [app/replay.py](../../app/replay.py) 中的联调替身。审计中 `implementation=agent` 表示成员模块，`replay_stand_in` 表示替身。已有模块加载或执行失败会触发降级。`model` 模式始终禁用替身，配置缺失时拒绝启动。真实服务只接收本域授权片段。
 - **单域异常**　六项委托校验失败时阻止执行。任务超时、证据串号、上下文被改写、模型结果不合规时仅该域转为待处理。保留其原证据编号，清空 `facts`，其他两域照常汇合。

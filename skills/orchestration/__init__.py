@@ -111,8 +111,25 @@ async def _dispatch(identity, domain, data, *, model, store, timeout):
             error, error_type = "TIMEOUT", type(exc).__name__
         except Exception as exc:  # noqa: BLE001 - isolate any Agent failure from sibling tasks
             error, error_type = phase, type(exc).__name__
+            if phase == "AGENT_FAILED" and model.mode == "model" and adapter.calls:
+                last_call = adapter.calls[-1]
+                if last_call["status"] == "error":
+                    error, error_type = "MODEL_CALL_FAILED", last_call["error_type"]
+                elif isinstance(exc, ValueError):
+                    error = "MODEL_OUTPUT_REJECTED"
     if error:
         result = _fallback(domain, data)
+        if domain != "situation" and error in {
+            "MODEL_CALL_FAILED",
+            "MODEL_OUTPUT_REJECTED",
+            "TIMEOUT",
+        }:
+            reason = {
+                "MODEL_CALL_FAILED": "模型调用失败",
+                "MODEL_OUTPUT_REJECTED": "模型结果未通过复核",
+                "TIMEOUT": "研判超时",
+            }[error]
+            result["summary"] = f"{reason}。{result['summary']}请查看审计轨迹。"
 
     upper = domain == "situation"
     store.append(
