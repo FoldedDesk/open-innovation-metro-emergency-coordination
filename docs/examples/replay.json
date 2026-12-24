@@ -1,0 +1,809 @@
+[
+  {
+    "group": "行车影响",
+    "label": "单区段低压力无告警",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S01", "run_id": "RUN-045-S01",
+      "snapshot_at": "2026-02-10T08:19:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S01", "section_id": "SEC-11", "affected_sections": ["SEC-11"]},
+        "passenger": {"evidence_id": "PAX-S01", "section_id": "SEC-11", "observed_at": "2026-02-10T08:18:30+08:00", "passenger_count": 45, "pressure": "low"},
+        "equipment": {"evidence_id": "EQ-S01", "section_id": "SEC-11", "device_id": "DEV-11", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S01", "run_id": "RUN-045-S01",
+      "snapshot_at": "2026-02-10T08:19:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-11 区间停车，影响范围为 SEC-11。", "evidence_ids": ["OPS-S01"], "status": "confirmed", "facts": {"section_id": "SEC-11", "affected_sections": ["SEC-11"]}},
+        "passenger": {"summary": "样本记录 45 人，模拟疏散压力为低。", "evidence_ids": ["PAX-S01"], "status": "confirmed", "facts": {"section_id": "SEC-11", "observed_at": "2026-02-10T08:18:30+08:00", "passenger_count": 45, "pressure": "low"}},
+        "equipment": {"summary": "DEV-11 当前记录无告警。", "evidence_ids": ["EQ-S01"], "status": "confirmed", "facts": {"section_id": "SEC-11", "device_id": "DEV-11", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "ready", "rule_id": "R1", "response_level": "DEMO_1",
+        "summary": "三域事件区间一致，单区段、低压力且无告警，建议演练级别 DEMO_1。",
+        "draft": {"text": "【演练草稿·待审核】列车在 SEC-11 区间停车，受影响区段为 SEC-11。后续信息以授权岗位发布为准。", "sources": ["operations"], "version": 1}
+      }
+    }
+  },
+  {
+    "group": "行车影响",
+    "label": "双区段按逆序上报",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S02", "run_id": "RUN-045-S02",
+      "snapshot_at": "2026-02-10T08:38:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S02", "section_id": "SEC-12", "affected_sections": ["SEC-13", "SEC-12"]},
+        "passenger": {"evidence_id": "PAX-S02", "section_id": "SEC-12", "observed_at": "2026-02-10T08:37:30+08:00", "passenger_count": 72, "pressure": "low"},
+        "equipment": {"evidence_id": "EQ-S02", "section_id": "SEC-12", "device_id": "DEV-12", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S02", "run_id": "RUN-045-S02",
+      "snapshot_at": "2026-02-10T08:38:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-12 区间停车，影响范围为 SEC-13、SEC-12。", "evidence_ids": ["OPS-S02"], "status": "confirmed", "facts": {"section_id": "SEC-12", "affected_sections": ["SEC-13", "SEC-12"]}},
+        "passenger": {"summary": "样本记录 72 人，模拟疏散压力为低。", "evidence_ids": ["PAX-S02"], "status": "confirmed", "facts": {"section_id": "SEC-12", "observed_at": "2026-02-10T08:37:30+08:00", "passenger_count": 72, "pressure": "low"}},
+        "equipment": {"summary": "DEV-12 当前记录无告警。", "evidence_ids": ["EQ-S02"], "status": "confirmed", "facts": {"section_id": "SEC-12", "device_id": "DEV-12", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "ready", "rule_id": "R3", "response_level": "DEMO_3",
+        "summary": "三域事件区间一致，影响多个区段，建议演练级别 DEMO_3。",
+        "draft": {"text": "【演练草稿·待审核】列车在 SEC-12 区间停车，受影响区段为 SEC-13、SEC-12。后续信息以授权岗位发布为准。", "sources": ["operations"], "version": 1}
+      }
+    }
+  },
+  {
+    "group": "行车影响",
+    "label": "停车区间位于三段中间",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S03", "run_id": "RUN-045-S03",
+      "snapshot_at": "2026-02-10T08:57:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S03", "section_id": "SEC-15", "affected_sections": ["SEC-14", "SEC-15", "SEC-16"]},
+        "passenger": {"evidence_id": "PAX-S03", "section_id": "SEC-15", "observed_at": "2026-02-10T08:56:30+08:00", "passenger_count": 310, "pressure": "medium"},
+        "equipment": {"evidence_id": "EQ-S03", "section_id": "SEC-15", "device_id": "DEV-15", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S03", "run_id": "RUN-045-S03",
+      "snapshot_at": "2026-02-10T08:57:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-15 区间停车，影响范围为 SEC-14、SEC-15、SEC-16。", "evidence_ids": ["OPS-S03"], "status": "confirmed", "facts": {"section_id": "SEC-15", "affected_sections": ["SEC-14", "SEC-15", "SEC-16"]}},
+        "passenger": {"summary": "样本记录 310 人，模拟疏散压力为中。", "evidence_ids": ["PAX-S03"], "status": "confirmed", "facts": {"section_id": "SEC-15", "observed_at": "2026-02-10T08:56:30+08:00", "passenger_count": 310, "pressure": "medium"}},
+        "equipment": {"summary": "DEV-15 当前记录无告警。", "evidence_ids": ["EQ-S03"], "status": "confirmed", "facts": {"section_id": "SEC-15", "device_id": "DEV-15", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "ready", "rule_id": "R3", "response_level": "DEMO_3",
+        "summary": "三域事件区间一致，影响多个区段，建议演练级别 DEMO_3。",
+        "draft": {"text": "【演练草稿·待审核】列车在 SEC-15 区间停车，受影响区段为 SEC-14、SEC-15、SEC-16。后续信息以授权岗位发布为准。", "sources": ["operations"], "version": 1}
+      }
+    }
+  },
+  {
+    "group": "行车影响",
+    "label": "影响清单达到12段上限",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S04", "run_id": "RUN-045-S04",
+      "snapshot_at": "2026-02-10T09:16:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S04", "section_id": "SEC-20", "affected_sections": ["SEC-17", "SEC-18", "SEC-19", "SEC-20", "SEC-21", "SEC-22", "SEC-23", "SEC-24", "SEC-25", "SEC-26", "SEC-27", "SEC-28"]},
+        "passenger": {"evidence_id": "PAX-S04", "section_id": "SEC-20", "observed_at": "2026-02-10T09:15:30+08:00", "passenger_count": 81, "pressure": "low"},
+        "equipment": {"evidence_id": "EQ-S04", "section_id": "SEC-20", "device_id": "DEV-20", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S04", "run_id": "RUN-045-S04",
+      "snapshot_at": "2026-02-10T09:16:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {
+          "summary": "已确认 SEC-20 区间停车，影响范围为 SEC-17、SEC-18、SEC-19、SEC-20、SEC-21、SEC-22、SEC-23、SEC-24、SEC-25、SEC-26、SEC-27、SEC-28。",
+          "evidence_ids": ["OPS-S04"],
+          "status": "confirmed",
+          "facts": {"section_id": "SEC-20", "affected_sections": ["SEC-17", "SEC-18", "SEC-19", "SEC-20", "SEC-21", "SEC-22", "SEC-23", "SEC-24", "SEC-25", "SEC-26", "SEC-27", "SEC-28"]}
+        },
+        "passenger": {"summary": "样本记录 81 人，模拟疏散压力为低。", "evidence_ids": ["PAX-S04"], "status": "confirmed", "facts": {"section_id": "SEC-20", "observed_at": "2026-02-10T09:15:30+08:00", "passenger_count": 81, "pressure": "low"}},
+        "equipment": {"summary": "DEV-20 当前记录无告警。", "evidence_ids": ["EQ-S04"], "status": "confirmed", "facts": {"section_id": "SEC-20", "device_id": "DEV-20", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "ready", "rule_id": "R3", "response_level": "DEMO_3",
+        "summary": "三域事件区间一致，影响多个区段，建议演练级别 DEMO_3。",
+        "draft": {"text": "【演练草稿·待审核】列车在 SEC-20 区间停车，受影响区段为 SEC-17、SEC-18、SEC-19、SEC-20、SEC-21、SEC-22、SEC-23、SEC-24、SEC-25、SEC-26、SEC-27、SEC-28。后续信息以授权岗位发布为准。", "sources": ["operations"], "version": 1}
+      }
+    }
+  },
+  {
+    "group": "行车影响",
+    "label": "清单未覆盖停车区间",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S05", "run_id": "RUN-045-S05",
+      "snapshot_at": "2026-02-10T09:35:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S05", "section_id": "SEC-30", "affected_sections": ["SEC-28", "SEC-29"]},
+        "passenger": {"evidence_id": "PAX-S05", "section_id": "SEC-30", "observed_at": "2026-02-10T09:34:30+08:00", "passenger_count": 94, "pressure": "low"},
+        "equipment": {"evidence_id": "EQ-S05", "section_id": "SEC-30", "device_id": "DEV-30", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S05", "run_id": "RUN-045-S05",
+      "snapshot_at": "2026-02-10T09:35:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "影响清单未包含停车区间，请补采行车记录。", "evidence_ids": ["OPS-S05"], "status": "pending_collection", "facts": null},
+        "passenger": {"summary": "样本记录 94 人，模拟疏散压力为低。", "evidence_ids": ["PAX-S05"], "status": "confirmed", "facts": {"section_id": "SEC-30", "observed_at": "2026-02-10T09:34:30+08:00", "passenger_count": 94, "pressure": "low"}},
+        "equipment": {"summary": "DEV-30 当前记录无告警。", "evidence_ids": ["EQ-S05"], "status": "confirmed", "facts": {"section_id": "SEC-30", "device_id": "DEV-30", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "incomplete", "rule_id": "R_INCOMPLETE", "response_level": null,
+        "summary": "行车待确认，暂缓分级和起草。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "行车影响",
+    "label": "多区段叠加高压力和告警",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S06", "run_id": "RUN-045-S06",
+      "snapshot_at": "2026-02-10T09:54:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S06", "section_id": "SEC-31", "affected_sections": ["SEC-31", "SEC-32", "SEC-33", "SEC-34"]},
+        "passenger": {"evidence_id": "PAX-S06", "section_id": "SEC-31", "observed_at": "2026-02-10T09:53:30+08:00", "passenger_count": 1180, "pressure": "high"},
+        "equipment": {"evidence_id": "EQ-S06", "section_id": "SEC-31", "device_id": "DEV-31", "alarm_code": "ALM-08"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S06", "run_id": "RUN-045-S06",
+      "snapshot_at": "2026-02-10T09:54:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-31 区间停车，影响范围为 SEC-31、SEC-32、SEC-33、SEC-34。", "evidence_ids": ["OPS-S06"], "status": "confirmed", "facts": {"section_id": "SEC-31", "affected_sections": ["SEC-31", "SEC-32", "SEC-33", "SEC-34"]}},
+        "passenger": {"summary": "样本记录 1180 人，模拟疏散压力为高。", "evidence_ids": ["PAX-S06"], "status": "confirmed", "facts": {"section_id": "SEC-31", "observed_at": "2026-02-10T09:53:30+08:00", "passenger_count": 1180, "pressure": "high"}},
+        "equipment": {"summary": "DEV-31 收到 ALM-08 告警，故障原因尚未确认。", "evidence_ids": ["EQ-S06"], "status": "confirmed", "facts": {"section_id": "SEC-31", "device_id": "DEV-31", "alarm_code": "ALM-08"}}
+      },
+      "situation": {
+        "status": "ready", "rule_id": "R3", "response_level": "DEMO_3",
+        "summary": "三域事件区间一致，影响多个区段且客运压力为高，建议演练级别 DEMO_3。",
+        "draft": {"text": "【演练草稿·待审核】列车在 SEC-31 区间停车，受影响区段为 SEC-31、SEC-32、SEC-33、SEC-34。后续信息以授权岗位发布为准。", "sources": ["operations"], "version": 1}
+      }
+    }
+  },
+  {
+    "group": "客流时效",
+    "label": "观测与快照同秒",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S07", "run_id": "RUN-045-S07",
+      "snapshot_at": "2026-02-10T10:13:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S07", "section_id": "SEC-41", "affected_sections": ["SEC-41"]},
+        "passenger": {"evidence_id": "PAX-S07", "section_id": "SEC-41", "observed_at": "2026-02-10T10:13:00+08:00", "passenger_count": 380, "pressure": "medium"},
+        "equipment": {"evidence_id": "EQ-S07", "section_id": "SEC-41", "device_id": "DEV-41", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S07", "run_id": "RUN-045-S07",
+      "snapshot_at": "2026-02-10T10:13:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-41 区间停车，影响范围为 SEC-41。", "evidence_ids": ["OPS-S07"], "status": "confirmed", "facts": {"section_id": "SEC-41", "affected_sections": ["SEC-41"]}},
+        "passenger": {"summary": "样本记录 380 人，模拟疏散压力为中。", "evidence_ids": ["PAX-S07"], "status": "confirmed", "facts": {"section_id": "SEC-41", "observed_at": "2026-02-10T10:13:00+08:00", "passenger_count": 380, "pressure": "medium"}},
+        "equipment": {"summary": "DEV-41 当前记录无告警。", "evidence_ids": ["EQ-S07"], "status": "confirmed", "facts": {"section_id": "SEC-41", "device_id": "DEV-41", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "ready", "rule_id": "R2", "response_level": "DEMO_2",
+        "summary": "三域事件区间一致，客运压力为中，建议演练级别 DEMO_2。",
+        "draft": {"text": "【演练草稿·待审核】列车在 SEC-41 区间停车，受影响区段为 SEC-41。后续信息以授权岗位发布为准。", "sources": ["operations"], "version": 1}
+      }
+    }
+  },
+  {
+    "group": "客流时效",
+    "label": "样本延迟120秒",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S08", "run_id": "RUN-045-S08",
+      "snapshot_at": "2026-02-11T00:01:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S08", "section_id": "SEC-42", "affected_sections": ["SEC-42"]},
+        "passenger": {"evidence_id": "PAX-S08", "section_id": "SEC-42", "observed_at": "2026-02-10T23:59:00+08:00", "passenger_count": 35, "pressure": "low"},
+        "equipment": {"evidence_id": "EQ-S08", "section_id": "SEC-42", "device_id": "DEV-42", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S08", "run_id": "RUN-045-S08",
+      "snapshot_at": "2026-02-11T00:01:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-42 区间停车，影响范围为 SEC-42。", "evidence_ids": ["OPS-S08"], "status": "confirmed", "facts": {"section_id": "SEC-42", "affected_sections": ["SEC-42"]}},
+        "passenger": {"summary": "样本记录 35 人，模拟疏散压力为低。", "evidence_ids": ["PAX-S08"], "status": "confirmed", "facts": {"section_id": "SEC-42", "observed_at": "2026-02-10T23:59:00+08:00", "passenger_count": 35, "pressure": "low"}},
+        "equipment": {"summary": "DEV-42 当前记录无告警。", "evidence_ids": ["EQ-S08"], "status": "confirmed", "facts": {"section_id": "SEC-42", "device_id": "DEV-42", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "ready", "rule_id": "R1", "response_level": "DEMO_1",
+        "summary": "三域事件区间一致，单区段、低压力且无告警，建议演练级别 DEMO_1。",
+        "draft": {"text": "【演练草稿·待审核】列车在 SEC-42 区间停车，受影响区段为 SEC-42。后续信息以授权岗位发布为准。", "sources": ["operations"], "version": 1}
+      }
+    }
+  },
+  {
+    "group": "客流时效",
+    "label": "样本延迟121秒",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S09", "run_id": "RUN-045-S09",
+      "snapshot_at": "2026-02-11T00:01:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S09", "section_id": "SEC-42", "affected_sections": ["SEC-42"]},
+        "passenger": {"evidence_id": "PAX-S09", "section_id": "SEC-42", "observed_at": "2026-02-10T23:58:59+08:00", "passenger_count": 35, "pressure": "low"},
+        "equipment": {"evidence_id": "EQ-S09", "section_id": "SEC-42", "device_id": "DEV-42", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S09", "run_id": "RUN-045-S09",
+      "snapshot_at": "2026-02-11T00:01:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-42 区间停车，影响范围为 SEC-42。", "evidence_ids": ["OPS-S09"], "status": "confirmed", "facts": {"section_id": "SEC-42", "affected_sections": ["SEC-42"]}},
+        "passenger": {"summary": "样本延迟 121 秒，客流量级和疏散压力待核实。", "evidence_ids": ["PAX-S09"], "status": "pending_verification", "facts": null},
+        "equipment": {"summary": "DEV-42 当前记录无告警。", "evidence_ids": ["EQ-S09"], "status": "confirmed", "facts": {"section_id": "SEC-42", "device_id": "DEV-42", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "incomplete", "rule_id": "R_INCOMPLETE", "response_level": null,
+        "summary": "客运待确认，暂缓分级和起草。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "客流时效",
+    "label": "观测晚于快照1秒",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S10", "run_id": "RUN-045-S10",
+      "snapshot_at": "2026-02-10T11:10:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S10", "section_id": "SEC-43", "affected_sections": ["SEC-43"]},
+        "passenger": {"evidence_id": "PAX-S10", "section_id": "SEC-43", "observed_at": "2026-02-10T11:10:01+08:00", "passenger_count": 705, "pressure": "high"},
+        "equipment": {"evidence_id": "EQ-S10", "section_id": "SEC-43", "device_id": "DEV-43", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S10", "run_id": "RUN-045-S10",
+      "snapshot_at": "2026-02-10T11:10:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-43 区间停车，影响范围为 SEC-43。", "evidence_ids": ["OPS-S10"], "status": "confirmed", "facts": {"section_id": "SEC-43", "affected_sections": ["SEC-43"]}},
+        "passenger": {"summary": "观测时间晚于态势时点，客流样本待核实。", "evidence_ids": ["PAX-S10"], "status": "pending_verification", "facts": null},
+        "equipment": {"summary": "DEV-43 当前记录无告警。", "evidence_ids": ["EQ-S10"], "status": "confirmed", "facts": {"section_id": "SEC-43", "device_id": "DEV-43", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "incomplete", "rule_id": "R_INCOMPLETE", "response_level": null,
+        "summary": "客运待确认，暂缓分级和起草。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "客流时效",
+    "label": "高压力样本延迟119秒",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S11", "run_id": "RUN-045-S11",
+      "snapshot_at": "2026-02-10T11:29:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S11", "section_id": "SEC-44", "affected_sections": ["SEC-44"]},
+        "passenger": {"evidence_id": "PAX-S11", "section_id": "SEC-44", "observed_at": "2026-02-10T11:27:01+08:00", "passenger_count": 925, "pressure": "high"},
+        "equipment": {"evidence_id": "EQ-S11", "section_id": "SEC-44", "device_id": "DEV-44", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S11", "run_id": "RUN-045-S11",
+      "snapshot_at": "2026-02-10T11:29:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-44 区间停车，影响范围为 SEC-44。", "evidence_ids": ["OPS-S11"], "status": "confirmed", "facts": {"section_id": "SEC-44", "affected_sections": ["SEC-44"]}},
+        "passenger": {"summary": "样本记录 925 人，模拟疏散压力为高。", "evidence_ids": ["PAX-S11"], "status": "confirmed", "facts": {"section_id": "SEC-44", "observed_at": "2026-02-10T11:27:01+08:00", "passenger_count": 925, "pressure": "high"}},
+        "equipment": {"summary": "DEV-44 当前记录无告警。", "evidence_ids": ["EQ-S11"], "status": "confirmed", "facts": {"section_id": "SEC-44", "device_id": "DEV-44", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "ready", "rule_id": "R3", "response_level": "DEMO_3",
+        "summary": "三域事件区间一致，客运压力为高，建议演练级别 DEMO_3。",
+        "draft": {"text": "【演练草稿·待审核】列车在 SEC-44 区间停车，受影响区段为 SEC-44。后续信息以授权岗位发布为准。", "sources": ["operations"], "version": 1}
+      }
+    }
+  },
+  {
+    "group": "客流时效",
+    "label": "客流实测为零",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S12", "run_id": "RUN-045-S12",
+      "snapshot_at": "2026-02-10T11:48:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S12", "section_id": "SEC-45", "affected_sections": ["SEC-45"]},
+        "passenger": {"evidence_id": "PAX-S12", "section_id": "SEC-45", "observed_at": "2026-02-10T11:47:52+08:00", "passenger_count": 0, "pressure": "low"},
+        "equipment": {"evidence_id": "EQ-S12", "section_id": "SEC-45", "device_id": "DEV-45", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S12", "run_id": "RUN-045-S12",
+      "snapshot_at": "2026-02-10T11:48:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-45 区间停车，影响范围为 SEC-45。", "evidence_ids": ["OPS-S12"], "status": "confirmed", "facts": {"section_id": "SEC-45", "affected_sections": ["SEC-45"]}},
+        "passenger": {"summary": "样本记录 0 人，模拟疏散压力为低。", "evidence_ids": ["PAX-S12"], "status": "confirmed", "facts": {"section_id": "SEC-45", "observed_at": "2026-02-10T11:47:52+08:00", "passenger_count": 0, "pressure": "low"}},
+        "equipment": {"summary": "DEV-45 当前记录无告警。", "evidence_ids": ["EQ-S12"], "status": "confirmed", "facts": {"section_id": "SEC-45", "device_id": "DEV-45", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "ready", "rule_id": "R1", "response_level": "DEMO_1",
+        "summary": "三域事件区间一致，单区段、低压力且无告警，建议演练级别 DEMO_1。",
+        "draft": {"text": "【演练草稿·待审核】列车在 SEC-45 区间停车，受影响区段为 SEC-45。后续信息以授权岗位发布为准。", "sources": ["operations"], "version": 1}
+      }
+    }
+  },
+  {
+    "group": "设备告警",
+    "label": "低压力伴设备告警",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S13", "run_id": "RUN-045-S13",
+      "snapshot_at": "2026-02-10T12:07:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S13", "section_id": "SEC-51", "affected_sections": ["SEC-51"]},
+        "passenger": {"evidence_id": "PAX-S13", "section_id": "SEC-51", "observed_at": "2026-02-10T12:06:30+08:00", "passenger_count": 57, "pressure": "low"},
+        "equipment": {"evidence_id": "EQ-S13", "section_id": "SEC-51", "device_id": "DEV-51", "alarm_code": "ALM-17"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S13", "run_id": "RUN-045-S13",
+      "snapshot_at": "2026-02-10T12:07:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-51 区间停车，影响范围为 SEC-51。", "evidence_ids": ["OPS-S13"], "status": "confirmed", "facts": {"section_id": "SEC-51", "affected_sections": ["SEC-51"]}},
+        "passenger": {"summary": "样本记录 57 人，模拟疏散压力为低。", "evidence_ids": ["PAX-S13"], "status": "confirmed", "facts": {"section_id": "SEC-51", "observed_at": "2026-02-10T12:06:30+08:00", "passenger_count": 57, "pressure": "low"}},
+        "equipment": {"summary": "DEV-51 收到 ALM-17 告警，故障原因尚未确认。", "evidence_ids": ["EQ-S13"], "status": "confirmed", "facts": {"section_id": "SEC-51", "device_id": "DEV-51", "alarm_code": "ALM-17"}}
+      },
+      "situation": {
+        "status": "ready", "rule_id": "R2", "response_level": "DEMO_2",
+        "summary": "三域事件区间一致，设备有告警，建议演练级别 DEMO_2。",
+        "draft": {"text": "【演练草稿·待审核】列车在 SEC-51 区间停车，受影响区段为 SEC-51。后续信息以授权岗位发布为准。", "sources": ["operations"], "version": 1}
+      }
+    }
+  },
+  {
+    "group": "设备告警",
+    "label": "中压力但无设备告警",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S14", "run_id": "RUN-045-S14",
+      "snapshot_at": "2026-02-10T12:26:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S14", "section_id": "SEC-52", "affected_sections": ["SEC-52"]},
+        "passenger": {"evidence_id": "PAX-S14", "section_id": "SEC-52", "observed_at": "2026-02-10T12:24:45+08:00", "passenger_count": 415, "pressure": "medium"},
+        "equipment": {"evidence_id": "EQ-S14", "section_id": "SEC-52", "device_id": "DEV-52", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S14", "run_id": "RUN-045-S14",
+      "snapshot_at": "2026-02-10T12:26:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-52 区间停车，影响范围为 SEC-52。", "evidence_ids": ["OPS-S14"], "status": "confirmed", "facts": {"section_id": "SEC-52", "affected_sections": ["SEC-52"]}},
+        "passenger": {"summary": "样本记录 415 人，模拟疏散压力为中。", "evidence_ids": ["PAX-S14"], "status": "confirmed", "facts": {"section_id": "SEC-52", "observed_at": "2026-02-10T12:24:45+08:00", "passenger_count": 415, "pressure": "medium"}},
+        "equipment": {"summary": "DEV-52 当前记录无告警。", "evidence_ids": ["EQ-S14"], "status": "confirmed", "facts": {"section_id": "SEC-52", "device_id": "DEV-52", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "ready", "rule_id": "R2", "response_level": "DEMO_2",
+        "summary": "三域事件区间一致，客运压力为中，建议演练级别 DEMO_2。",
+        "draft": {"text": "【演练草稿·待审核】列车在 SEC-52 区间停车，受影响区段为 SEC-52。后续信息以授权岗位发布为准。", "sources": ["operations"], "version": 1}
+      }
+    }
+  },
+  {
+    "group": "设备告警",
+    "label": "高压力伴设备告警",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S15", "run_id": "RUN-045-S15",
+      "snapshot_at": "2026-02-10T12:45:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S15", "section_id": "SEC-53", "affected_sections": ["SEC-53"]},
+        "passenger": {"evidence_id": "PAX-S15", "section_id": "SEC-53", "observed_at": "2026-02-10T12:44:30+08:00", "passenger_count": 810, "pressure": "high"},
+        "equipment": {"evidence_id": "EQ-S15", "section_id": "SEC-53", "device_id": "DEV-53", "alarm_code": "ALM-23"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S15", "run_id": "RUN-045-S15",
+      "snapshot_at": "2026-02-10T12:45:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-53 区间停车，影响范围为 SEC-53。", "evidence_ids": ["OPS-S15"], "status": "confirmed", "facts": {"section_id": "SEC-53", "affected_sections": ["SEC-53"]}},
+        "passenger": {"summary": "样本记录 810 人，模拟疏散压力为高。", "evidence_ids": ["PAX-S15"], "status": "confirmed", "facts": {"section_id": "SEC-53", "observed_at": "2026-02-10T12:44:30+08:00", "passenger_count": 810, "pressure": "high"}},
+        "equipment": {"summary": "DEV-53 收到 ALM-23 告警，故障原因尚未确认。", "evidence_ids": ["EQ-S15"], "status": "confirmed", "facts": {"section_id": "SEC-53", "device_id": "DEV-53", "alarm_code": "ALM-23"}}
+      },
+      "situation": {
+        "status": "ready", "rule_id": "R3", "response_level": "DEMO_3",
+        "summary": "三域事件区间一致，客运压力为高，建议演练级别 DEMO_3。",
+        "draft": {"text": "【演练草稿·待审核】列车在 SEC-53 区间停车，受影响区段为 SEC-53。后续信息以授权岗位发布为准。", "sources": ["operations"], "version": 1}
+      }
+    }
+  },
+  {
+    "group": "设备告警",
+    "label": "设备明确但告警码未知",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S16", "run_id": "RUN-045-S16",
+      "snapshot_at": "2026-02-10T13:04:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S16", "section_id": "SEC-54", "affected_sections": ["SEC-54"]},
+        "passenger": {"evidence_id": "PAX-S16", "section_id": "SEC-54", "observed_at": "2026-02-10T13:03:30+08:00", "passenger_count": 135, "pressure": "low"},
+        "equipment": {"evidence_id": "EQ-S16", "section_id": "SEC-54", "device_id": "DEV-54", "alarm_code": null}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S16", "run_id": "RUN-045-S16",
+      "snapshot_at": "2026-02-10T13:04:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-54 区间停车，影响范围为 SEC-54。", "evidence_ids": ["OPS-S16"], "status": "confirmed", "facts": {"section_id": "SEC-54", "affected_sections": ["SEC-54"]}},
+        "passenger": {"summary": "样本记录 135 人，模拟疏散压力为低。", "evidence_ids": ["PAX-S16"], "status": "confirmed", "facts": {"section_id": "SEC-54", "observed_at": "2026-02-10T13:03:30+08:00", "passenger_count": 135, "pressure": "low"}},
+        "equipment": {"summary": "DEV-54 的告警码缺失，设备情况待排查。", "evidence_ids": ["EQ-S16"], "status": "pending_investigation", "facts": null}
+      },
+      "situation": {
+        "status": "incomplete", "rule_id": "R_INCOMPLETE", "response_level": null,
+        "summary": "设备待确认，暂缓分级和起草。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "设备告警",
+    "label": "告警未匹配到设备",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S17", "run_id": "RUN-045-S17",
+      "snapshot_at": "2026-02-10T13:23:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S17", "section_id": "SEC-55", "affected_sections": ["SEC-55"]},
+        "passenger": {"evidence_id": "PAX-S17", "section_id": "SEC-55", "observed_at": "2026-02-10T13:22:30+08:00", "passenger_count": 245, "pressure": "medium"},
+        "equipment": {"evidence_id": "EQ-S17", "section_id": "SEC-55", "device_id": null, "alarm_code": "ALM-32"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S17", "run_id": "RUN-045-S17",
+      "snapshot_at": "2026-02-10T13:23:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-55 区间停车，影响范围为 SEC-55。", "evidence_ids": ["OPS-S17"], "status": "confirmed", "facts": {"section_id": "SEC-55", "affected_sections": ["SEC-55"]}},
+        "passenger": {"summary": "样本记录 245 人，模拟疏散压力为中。", "evidence_ids": ["PAX-S17"], "status": "confirmed", "facts": {"section_id": "SEC-55", "observed_at": "2026-02-10T13:22:30+08:00", "passenger_count": 245, "pressure": "medium"}},
+        "equipment": {"summary": "设备编号不明，告警与设备的对应关系待排查。", "evidence_ids": ["EQ-S17"], "status": "pending_investigation", "facts": null}
+      },
+      "situation": {
+        "status": "incomplete", "rule_id": "R_INCOMPLETE", "response_level": null,
+        "summary": "设备待确认，暂缓分级和起草。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "设备告警",
+    "label": "无告警记录缺设备编号",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S18", "run_id": "RUN-045-S18",
+      "snapshot_at": "2026-02-10T13:42:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S18", "section_id": "SEC-56", "affected_sections": ["SEC-56"]},
+        "passenger": {"evidence_id": "PAX-S18", "section_id": "SEC-56", "observed_at": "2026-02-10T13:41:30+08:00", "passenger_count": 265, "pressure": "medium"},
+        "equipment": {"evidence_id": "EQ-S18", "section_id": "SEC-56", "device_id": null, "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S18", "run_id": "RUN-045-S18",
+      "snapshot_at": "2026-02-10T13:42:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-56 区间停车，影响范围为 SEC-56。", "evidence_ids": ["OPS-S18"], "status": "confirmed", "facts": {"section_id": "SEC-56", "affected_sections": ["SEC-56"]}},
+        "passenger": {"summary": "样本记录 265 人，模拟疏散压力为中。", "evidence_ids": ["PAX-S18"], "status": "confirmed", "facts": {"section_id": "SEC-56", "observed_at": "2026-02-10T13:41:30+08:00", "passenger_count": 265, "pressure": "medium"}},
+        "equipment": {"summary": "设备编号不明，告警与设备的对应关系待排查。", "evidence_ids": ["EQ-S18"], "status": "pending_investigation", "facts": null}
+      },
+      "situation": {
+        "status": "incomplete", "rule_id": "R_INCOMPLETE", "response_level": null,
+        "summary": "设备待确认，暂缓分级和起草。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "数据缺失",
+    "label": "缺少行车记录",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S19", "run_id": "RUN-045-S19",
+      "snapshot_at": "2026-02-10T14:01:00+08:00",
+      "inputs": {
+        "operations": null,
+        "passenger": {"evidence_id": "PAX-S19", "section_id": "SEC-61", "observed_at": "2026-02-10T14:00:30+08:00", "passenger_count": 245, "pressure": "medium"},
+        "equipment": {"evidence_id": "EQ-S19", "section_id": "SEC-61", "device_id": "DEV-61", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S19", "run_id": "RUN-045-S19",
+      "snapshot_at": "2026-02-10T14:01:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "缺少行车记录，影响区段待采集。", "evidence_ids": [], "status": "pending_collection", "facts": null},
+        "passenger": {"summary": "样本记录 245 人，模拟疏散压力为中。", "evidence_ids": ["PAX-S19"], "status": "confirmed", "facts": {"section_id": "SEC-61", "observed_at": "2026-02-10T14:00:30+08:00", "passenger_count": 245, "pressure": "medium"}},
+        "equipment": {"summary": "DEV-61 当前记录无告警。", "evidence_ids": ["EQ-S19"], "status": "confirmed", "facts": {"section_id": "SEC-61", "device_id": "DEV-61", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "incomplete", "rule_id": "R_INCOMPLETE", "response_level": null,
+        "summary": "行车待确认，暂缓分级和起草。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "数据缺失",
+    "label": "缺少客流记录",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S20", "run_id": "RUN-045-S20",
+      "snapshot_at": "2026-02-10T14:20:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S20", "section_id": "SEC-62", "affected_sections": ["SEC-62"]},
+        "passenger": null,
+        "equipment": {"evidence_id": "EQ-S20", "section_id": "SEC-62", "device_id": "DEV-62", "alarm_code": "ALM-06"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S20", "run_id": "RUN-045-S20",
+      "snapshot_at": "2026-02-10T14:20:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-62 区间停车，影响范围为 SEC-62。", "evidence_ids": ["OPS-S20"], "status": "confirmed", "facts": {"section_id": "SEC-62", "affected_sections": ["SEC-62"]}},
+        "passenger": {"summary": "缺少客流记录，客流量级和疏散压力待核实。", "evidence_ids": [], "status": "pending_verification", "facts": null},
+        "equipment": {"summary": "DEV-62 收到 ALM-06 告警，故障原因尚未确认。", "evidence_ids": ["EQ-S20"], "status": "confirmed", "facts": {"section_id": "SEC-62", "device_id": "DEV-62", "alarm_code": "ALM-06"}}
+      },
+      "situation": {
+        "status": "incomplete", "rule_id": "R_INCOMPLETE", "response_level": null,
+        "summary": "客运待确认，暂缓分级和起草。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "数据缺失",
+    "label": "高压力但缺设备记录",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S21", "run_id": "RUN-045-S21",
+      "snapshot_at": "2026-02-10T14:39:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S21", "section_id": "SEC-63", "affected_sections": ["SEC-63"]},
+        "passenger": {"evidence_id": "PAX-S21", "section_id": "SEC-63", "observed_at": "2026-02-10T14:38:30+08:00", "passenger_count": 930, "pressure": "high"},
+        "equipment": null
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S21", "run_id": "RUN-045-S21",
+      "snapshot_at": "2026-02-10T14:39:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-63 区间停车，影响范围为 SEC-63。", "evidence_ids": ["OPS-S21"], "status": "confirmed", "facts": {"section_id": "SEC-63", "affected_sections": ["SEC-63"]}},
+        "passenger": {"summary": "样本记录 930 人，模拟疏散压力为高。", "evidence_ids": ["PAX-S21"], "status": "confirmed", "facts": {"section_id": "SEC-63", "observed_at": "2026-02-10T14:38:30+08:00", "passenger_count": 930, "pressure": "high"}},
+        "equipment": {"summary": "缺少设备记录，设备情况待排查。", "evidence_ids": [], "status": "pending_investigation", "facts": null}
+      },
+      "situation": {
+        "status": "incomplete", "rule_id": "R_INCOMPLETE", "response_level": null,
+        "summary": "设备待确认，暂缓分级和起草。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "数据缺失",
+    "label": "仅有设备告警记录",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S22", "run_id": "RUN-045-S22",
+      "snapshot_at": "2026-02-10T14:58:00+08:00",
+      "inputs": {
+        "operations": null,
+        "passenger": null,
+        "equipment": {"evidence_id": "EQ-S22", "section_id": "SEC-64", "device_id": "DEV-64", "alarm_code": "ALM-22"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S22", "run_id": "RUN-045-S22",
+      "snapshot_at": "2026-02-10T14:58:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "缺少行车记录，影响区段待采集。", "evidence_ids": [], "status": "pending_collection", "facts": null},
+        "passenger": {"summary": "缺少客流记录，客流量级和疏散压力待核实。", "evidence_ids": [], "status": "pending_verification", "facts": null},
+        "equipment": {"summary": "DEV-64 收到 ALM-22 告警，故障原因尚未确认。", "evidence_ids": ["EQ-S22"], "status": "confirmed", "facts": {"section_id": "SEC-64", "device_id": "DEV-64", "alarm_code": "ALM-22"}}
+      },
+      "situation": {
+        "status": "incomplete", "rule_id": "R_INCOMPLETE", "response_level": null,
+        "summary": "行车和客运待确认，暂缓分级和起草。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "数据缺失",
+    "label": "三域记录全部缺失",
+    "input": {"schema_version": "1.0", "event_id": "EVT-045-S23", "snapshot_at": "2026-02-10T15:17:00+08:00", "run_id": "RUN-045-S23", "inputs": {"operations": null, "passenger": null, "equipment": null}},
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S23", "run_id": "RUN-045-S23",
+      "snapshot_at": "2026-02-10T15:17:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "缺少行车记录，影响区段待采集。", "evidence_ids": [], "status": "pending_collection", "facts": null},
+        "passenger": {"summary": "缺少客流记录，客流量级和疏散压力待核实。", "evidence_ids": [], "status": "pending_verification", "facts": null},
+        "equipment": {"summary": "缺少设备记录，设备情况待排查。", "evidence_ids": [], "status": "pending_investigation", "facts": null}
+      },
+      "situation": {
+        "status": "incomplete", "rule_id": "R_INCOMPLETE", "response_level": null,
+        "summary": "行车、客运和设备待确认，暂缓分级和起草。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "数据缺失",
+    "label": "缺设备且异区客流已过期",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S24", "run_id": "RUN-045-S24",
+      "snapshot_at": "2026-02-10T15:36:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S24", "section_id": "SEC-66", "affected_sections": ["SEC-66"]},
+        "passenger": {"evidence_id": "PAX-S24", "section_id": "SEC-67", "observed_at": "2026-02-10T15:33:00+08:00", "passenger_count": 780, "pressure": "high"},
+        "equipment": null
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S24", "run_id": "RUN-045-S24",
+      "snapshot_at": "2026-02-10T15:36:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-66 区间停车，影响范围为 SEC-66。", "evidence_ids": ["OPS-S24"], "status": "confirmed", "facts": {"section_id": "SEC-66", "affected_sections": ["SEC-66"]}},
+        "passenger": {"summary": "样本延迟 180 秒，客流量级和疏散压力待核实。", "evidence_ids": ["PAX-S24"], "status": "pending_verification", "facts": null},
+        "equipment": {"summary": "缺少设备记录，设备情况待排查。", "evidence_ids": [], "status": "pending_investigation", "facts": null}
+      },
+      "situation": {
+        "status": "incomplete", "rule_id": "R_INCOMPLETE", "response_level": null,
+        "summary": "客运和设备待确认，暂缓分级和起草。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "跨域冲突",
+    "label": "行车单独上报不同区间",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S25", "run_id": "RUN-045-S25",
+      "snapshot_at": "2026-02-10T15:55:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S25", "section_id": "SEC-71", "affected_sections": ["SEC-71"]},
+        "passenger": {"evidence_id": "PAX-S25", "section_id": "SEC-72", "observed_at": "2026-02-10T15:54:30+08:00", "passenger_count": 55, "pressure": "low"},
+        "equipment": {"evidence_id": "EQ-S25", "section_id": "SEC-72", "device_id": "DEV-71", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S25", "run_id": "RUN-045-S25",
+      "snapshot_at": "2026-02-10T15:55:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-71 区间停车，影响范围为 SEC-71。", "evidence_ids": ["OPS-S25"], "status": "confirmed", "facts": {"section_id": "SEC-71", "affected_sections": ["SEC-71"]}},
+        "passenger": {"summary": "样本记录 55 人，模拟疏散压力为低。", "evidence_ids": ["PAX-S25"], "status": "confirmed", "facts": {"section_id": "SEC-72", "observed_at": "2026-02-10T15:54:30+08:00", "passenger_count": 55, "pressure": "low"}},
+        "equipment": {"summary": "DEV-71 当前记录无告警。", "evidence_ids": ["EQ-S25"], "status": "confirmed", "facts": {"section_id": "SEC-72", "device_id": "DEV-71", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "needs_consultation", "rule_id": "R_CONFLICT", "response_level": null,
+        "summary": "行车记录关联 SEC-71，客运和设备记录关联 SEC-72，事件区间冲突，待会商。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "跨域冲突",
+    "label": "客运单独上报不同区间",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S26", "run_id": "RUN-045-S26",
+      "snapshot_at": "2026-02-10T16:14:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S26", "section_id": "SEC-73", "affected_sections": ["SEC-73"]},
+        "passenger": {"evidence_id": "PAX-S26", "section_id": "SEC-74", "observed_at": "2026-02-10T16:13:30+08:00", "passenger_count": 920, "pressure": "high"},
+        "equipment": {"evidence_id": "EQ-S26", "section_id": "SEC-73", "device_id": "DEV-73", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S26", "run_id": "RUN-045-S26",
+      "snapshot_at": "2026-02-10T16:14:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-73 区间停车，影响范围为 SEC-73。", "evidence_ids": ["OPS-S26"], "status": "confirmed", "facts": {"section_id": "SEC-73", "affected_sections": ["SEC-73"]}},
+        "passenger": {"summary": "样本记录 920 人，模拟疏散压力为高。", "evidence_ids": ["PAX-S26"], "status": "confirmed", "facts": {"section_id": "SEC-74", "observed_at": "2026-02-10T16:13:30+08:00", "passenger_count": 920, "pressure": "high"}},
+        "equipment": {"summary": "DEV-73 当前记录无告警。", "evidence_ids": ["EQ-S26"], "status": "confirmed", "facts": {"section_id": "SEC-73", "device_id": "DEV-73", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "needs_consultation", "rule_id": "R_CONFLICT", "response_level": null,
+        "summary": "行车和设备记录关联 SEC-73，客运记录关联 SEC-74，事件区间冲突，待会商。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "跨域冲突",
+    "label": "设备上报另一受影响区段",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S27", "run_id": "RUN-045-S27",
+      "snapshot_at": "2026-02-10T16:33:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S27", "section_id": "SEC-75", "affected_sections": ["SEC-75", "SEC-76"]},
+        "passenger": {"evidence_id": "PAX-S27", "section_id": "SEC-75", "observed_at": "2026-02-10T16:32:30+08:00", "passenger_count": 115, "pressure": "low"},
+        "equipment": {"evidence_id": "EQ-S27", "section_id": "SEC-76", "device_id": "DEV-75", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S27", "run_id": "RUN-045-S27",
+      "snapshot_at": "2026-02-10T16:33:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-75 区间停车，影响范围为 SEC-75、SEC-76。", "evidence_ids": ["OPS-S27"], "status": "confirmed", "facts": {"section_id": "SEC-75", "affected_sections": ["SEC-75", "SEC-76"]}},
+        "passenger": {"summary": "样本记录 115 人，模拟疏散压力为低。", "evidence_ids": ["PAX-S27"], "status": "confirmed", "facts": {"section_id": "SEC-75", "observed_at": "2026-02-10T16:32:30+08:00", "passenger_count": 115, "pressure": "low"}},
+        "equipment": {"summary": "DEV-75 当前记录无告警。", "evidence_ids": ["EQ-S27"], "status": "confirmed", "facts": {"section_id": "SEC-76", "device_id": "DEV-75", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "needs_consultation", "rule_id": "R_CONFLICT", "response_level": null,
+        "summary": "行车和客运记录关联 SEC-75，设备记录关联 SEC-76，事件区间冲突，待会商。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "跨域冲突",
+    "label": "三域分别上报三个区间",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S28", "run_id": "RUN-045-S28",
+      "snapshot_at": "2026-02-10T16:52:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S28", "section_id": "SEC-77", "affected_sections": ["SEC-77"]},
+        "passenger": {"evidence_id": "PAX-S28", "section_id": "SEC-78", "observed_at": "2026-02-10T16:51:30+08:00", "passenger_count": 248, "pressure": "medium"},
+        "equipment": {"evidence_id": "EQ-S28", "section_id": "SEC-79", "device_id": "DEV-77", "alarm_code": "ALM-04"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S28", "run_id": "RUN-045-S28",
+      "snapshot_at": "2026-02-10T16:52:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-77 区间停车，影响范围为 SEC-77。", "evidence_ids": ["OPS-S28"], "status": "confirmed", "facts": {"section_id": "SEC-77", "affected_sections": ["SEC-77"]}},
+        "passenger": {"summary": "样本记录 248 人，模拟疏散压力为中。", "evidence_ids": ["PAX-S28"], "status": "confirmed", "facts": {"section_id": "SEC-78", "observed_at": "2026-02-10T16:51:30+08:00", "passenger_count": 248, "pressure": "medium"}},
+        "equipment": {"summary": "DEV-77 收到 ALM-04 告警，故障原因尚未确认。", "evidence_ids": ["EQ-S28"], "status": "confirmed", "facts": {"section_id": "SEC-79", "device_id": "DEV-77", "alarm_code": "ALM-04"}}
+      },
+      "situation": {
+        "status": "needs_consultation", "rule_id": "R_CONFLICT", "response_level": null,
+        "summary": "行车记录关联 SEC-77，客运记录关联 SEC-78，设备记录关联 SEC-79，事件区间冲突，待会商。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "跨域冲突",
+    "label": "客流缺失且行车设备冲突",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S29", "run_id": "RUN-045-S29",
+      "snapshot_at": "2026-02-10T17:11:00+08:00",
+      "inputs": {
+        "operations": {"evidence_id": "OPS-S29", "section_id": "SEC-81", "affected_sections": ["SEC-81"]},
+        "passenger": null,
+        "equipment": {"evidence_id": "EQ-S29", "section_id": "SEC-82", "device_id": "DEV-81", "alarm_code": "NONE"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S29", "run_id": "RUN-045-S29",
+      "snapshot_at": "2026-02-10T17:11:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "已确认 SEC-81 区间停车，影响范围为 SEC-81。", "evidence_ids": ["OPS-S29"], "status": "confirmed", "facts": {"section_id": "SEC-81", "affected_sections": ["SEC-81"]}},
+        "passenger": {"summary": "缺少客流记录，客流量级和疏散压力待核实。", "evidence_ids": [], "status": "pending_verification", "facts": null},
+        "equipment": {"summary": "DEV-81 当前记录无告警。", "evidence_ids": ["EQ-S29"], "status": "confirmed", "facts": {"section_id": "SEC-82", "device_id": "DEV-81", "alarm_code": "NONE"}}
+      },
+      "situation": {
+        "status": "needs_consultation", "rule_id": "R_CONFLICT", "response_level": null,
+        "summary": "行车记录关联 SEC-81，设备记录关联 SEC-82，事件区间冲突，待会商。",
+        "draft": null
+      }
+    }
+  },
+  {
+    "group": "跨域冲突",
+    "label": "行车缺失且客运设备冲突",
+    "input": {
+      "schema_version": "1.0", "event_id": "EVT-045-S30", "run_id": "RUN-045-S30",
+      "snapshot_at": "2026-02-10T17:30:00+08:00",
+      "inputs": {
+        "operations": null,
+        "passenger": {"evidence_id": "PAX-S30", "section_id": "SEC-83", "observed_at": "2026-02-10T17:29:30+08:00", "passenger_count": 367, "pressure": "medium"},
+        "equipment": {"evidence_id": "EQ-S30", "section_id": "SEC-84", "device_id": "DEV-83", "alarm_code": "ALM-12"}
+      }
+    },
+    "result": {
+      "schema_version": "1.0", "event_id": "EVT-045-S30", "run_id": "RUN-045-S30",
+      "snapshot_at": "2026-02-10T17:30:00+08:00", "mode": "replay",
+      "domains": {
+        "operations": {"summary": "缺少行车记录，影响区段待采集。", "evidence_ids": [], "status": "pending_collection", "facts": null},
+        "passenger": {"summary": "样本记录 367 人，模拟疏散压力为中。", "evidence_ids": ["PAX-S30"], "status": "confirmed", "facts": {"section_id": "SEC-83", "observed_at": "2026-02-10T17:29:30+08:00", "passenger_count": 367, "pressure": "medium"}},
+        "equipment": {"summary": "DEV-83 收到 ALM-12 告警，故障原因尚未确认。", "evidence_ids": ["EQ-S30"], "status": "confirmed", "facts": {"section_id": "SEC-84", "device_id": "DEV-83", "alarm_code": "ALM-12"}}
+      },
+      "situation": {
+        "status": "needs_consultation", "rule_id": "R_CONFLICT", "response_level": null,
+        "summary": "客运记录关联 SEC-83，设备记录关联 SEC-84，事件区间冲突，待会商。",
+        "draft": null
+      }
+    }
+  }
+]
