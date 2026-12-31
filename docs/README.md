@@ -10,7 +10,7 @@
 | 启动前端、检查类型或打包 | [前端使用说明](../frontend/README.md) · [前端联调](frontend.md) |
 | 编写模块并接入模型 | [平台设计](platform.md) · [Agent](agent-guide.md) · [Skill](skill-guide.md) · [模型适配器](model.md) |
 | 确认字段、状态、演练分级、冲突和口径版本 | [输入与结论契约](contract.md) |
-| 安排进度和交付演示 | [任务安排](schedule.md) · [测试与验收](testing.md) · [验收材料索引](schedule.md#验收材料索引) |
+| 安排进度和交付演示 | [任务安排](schedule.md) · [测试与验收](testing.md) · [验收材料索引](schedule.md#验收材料索引) · [在线演示](https://fdnb666xpl9178.streamlit.app/) |
 | 先用模拟数据联调 | [正常请求](examples/normal.request.json) → [完整响应](examples/normal.response.json) |
 
 ## 统一技术栈
