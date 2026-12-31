@@ -2,6 +2,8 @@
 
 **CASE 45 · 综合智能体系统 · 层级式编排**
 
+**第 1 组项目报告**　[在线查看 PDF](docs/reports/第1组_城市轨交应急处置协同_项目报告.pdf) · [下载 PDF](https://github.com/FoldedDesk/open-innovation-metro-emergency-coordination/raw/refs/heads/main/docs/reports/第1组_城市轨交应急处置协同_项目报告.pdf) · [下载 Word（DOCX）](https://github.com/FoldedDesk/open-innovation-metro-emergency-coordination/raw/refs/heads/main/docs/reports/第1组_城市轨交应急处置协同_项目报告.docx)
+
 **没有 API Key？** [只看本地样例](#本地样例)或[运行完整离线回放](#离线回放)都不需要密钥。也可以[配置自己的 DeepSeek 密钥](#真实模型)。[查看全部 33 组演练数据](#33-组演练数据)。
 
 ## 从这里开始
