@@ -54,6 +54,24 @@ flowchart LR
 
 ## 本地启动
 
+### 在本机运行 Streamlit 演示
+
+在仓库根目录使用 Python 3.12 和 uv 执行以下命令，打开终端显示的本机地址。此入口在同一进程中调用 FastAPI，无需另启 Vue 或 Uvicorn。
+
+```bash
+AGENT_MODE=replay uv run --locked streamlit run streamlit_app.py
+```
+
+1. 在“本地样例”选择 33 组场景中的一组，核对请求和预存结果。
+2. 切换到“后端联调”，点“提交研判”生成新报文。按“三域确认 → 区间冲突 → 三域确认”提交三次，后两次勾选“沿用当前事件”。依次核对 [V1](frontend/screenshots/streamlit-v1.jpg)、[待会商且无草稿](frontend/screenshots/streamlit-conflict.jpg)、[V2](frontend/screenshots/streamlit-v2.jpg)。
+3. 点“原样重试”，确认当前版本仍为 V2。打开“审计轨迹”，按运行编号查看对应的 9 条记录。
+
+上述命令使用离线回放，默认将演示记录写入系统临时目录的 `metro_streamlit.sqlite3`。可通过 `METRO_DB_PATH` 指定独立文件。只提交虚构数据。
+
+首页的在线演示由[独立部署仓库](https://github.com/LtMouse8552/open-innovation-metro-emergency-coordination/blob/main/streamlit_app.py)提供，主仓库合并后不会自动更新该网站。复验本次提交请使用上面的本机命令。
+
+### 用 Vue 工作台联调
+
 | 运行方式 | 需要 API Key 吗 | 启动什么 | 能验证什么 |
 | --- | --- | --- | --- |
 | [本地样例](#本地样例) | 不需要 | 只启动 Vue 前端 | 浏览已保存的请求和结果，不执行研判、不写审计 |
